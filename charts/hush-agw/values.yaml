@@ -102,6 +102,9 @@ image:
   # Image repository for the agw-genai-toolbox container.
   genaiToolboxRepository: agw-genai-toolbox
 
+  # Image repository for the agw-kanga container.
+  kangaRepository: agw-kanga
+
   # A list of pre-created image pull secrets of the form:
   #
   # pullSecretList:
@@ -1129,4 +1132,16 @@ agw:
         ephemeral-storage: 128Mi
       limits:
         memory: 256Mi
+        ephemeral-storage: 1Gi
+
+  # The agw-kanga container.
+  kanga:
+    # Default resource requests/limits.
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+        ephemeral-storage: 128Mi
+      limits:
+        memory: 512Mi
         ephemeral-storage: 1Gi

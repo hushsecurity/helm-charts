@@ -153,6 +153,18 @@ Image path for the agw-genai-toolbox container.
 {{- end }}
 
 {{/*
+Image path for the agw-kanga container.
+*/}}
+{{- define "hush-agw.kangaImagePath" -}}
+{{- $ctx := dict
+    "registry" (include "hush-common.imageRegistry" .)
+    "repository" .Values.image.kangaRepository
+    "tag" (include "hush-common.imageTagOrAppVersion" .)
+-}}
+{{- include "hush-common.buildImagePath" $ctx -}}
+{{- end }}
+
+{{/*
 Persistent volume claim name for the data of Hush AGW.
 */}}
 {{- define "hush-agw.dataClaimName" -}}
@@ -246,6 +258,8 @@ Shared environment for the agw-controller (init + server).
   value: /etc/toolbox/tools.yaml
 - name: TOOLBOX_URL
   value: http://localhost:5000
+- name: KANGA_URL
+  value: http://localhost:5101
 {{ include "hush-common.siloEnvs" (dict "store" .Values.agw.secretStore "path" "agw.secretStore" "root" . "azureClientIdPath" "agw.workloadIdentity.azure.clientId") }}
 {{- with (include "hush-common.awsWebIdentityEnvs" (include "hush-agw.workloadIdentityContext" . | fromYaml)) }}
 {{ . }}
@@ -265,6 +279,16 @@ Environment for the agw-vector container.
   value: {{ include "hush-common.namespace" . }}
 - name: HELM_CHART_VERSION
   value: {{ .Chart.Version | quote }}
+{{- if .Values.agw.internalMetrics }}
+- name: HUSH_INTERNAL_METRICS
+  value: "true"
+- name: POD_NAME
+  valueFrom:
+    fieldRef:
+      fieldPath: metadata.name
+- name: KANGA_METRICS_ENDPOINT
+  value: http://127.0.0.1:5102/metrics
+{{- end }}
 {{- end }}
 
 {{/*

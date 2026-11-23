@@ -94,6 +94,10 @@ spec:
             - name: CONNECTION_TERMINATION_DEADLINE
               value: {{ . }}s
             {{- end }}
+            {{- if .Values.agw.internalMetrics }}
+            - name: HUSH_INTERNAL_METRICS
+              value: "true"
+            {{- end }}
           ports:
             - name: gateway-http
               containerPort: 3001
@@ -186,6 +190,39 @@ spec:
           lifecycle: {{- . | nindent 12 }}
           {{- end }}
           resources: {{- toYaml .Values.agw.genaiToolbox.resources | nindent 12 }}
+        - name: agw-kanga
+          image: {{ include "hush-agw.kangaImagePath" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: PORT
+              value: "5100"
+            - name: GRPC_PORT
+              value: "5101"
+            - name: DB_DIR
+              value: /data
+            {{- if .Values.agw.internalMetrics }}
+            - name: HUSH_INTERNAL_METRICS
+              value: "true"
+            {{- end }}
+          ports:
+            - name: kanga-http
+              containerPort: 5100
+            - name: kanga-extmcp
+              containerPort: 5101
+          volumeMounts:
+            - name: data
+              mountPath: /data
+              readOnly: true
+            {{- include "hush-common.saTokenMaskVolumeMount" . | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: kanga-http
+            initialDelaySeconds: 10
+          {{- with (include "hush-agw.preStopSleep" .) }}
+          lifecycle: {{- . | nindent 12 }}
+          {{- end }}
+          resources: {{- toYaml .Values.agw.kanga.resources | nindent 12 }}
       volumes:
         - name: vector-sockets
           emptyDir: {}
