@@ -203,12 +203,18 @@ spec:
             {{- if .Values.agw.internalMetrics }}
             - name: HUSH_INTERNAL_METRICS
               value: "true"
+            - name: METRIC_SCRAPING_ENDPOINT
+              value: http://0.0.0.0:5102/metrics
             {{- end }}
           ports:
             - name: kanga-http
               containerPort: 5100
             - name: kanga-extmcp
               containerPort: 5101
+            {{- if .Values.agw.internalMetrics }}
+            - name: kanga-metrics
+              containerPort: 5102
+            {{- end }}
           volumeMounts:
             - name: data
               mountPath: /data
