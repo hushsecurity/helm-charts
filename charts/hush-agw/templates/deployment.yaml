@@ -190,6 +190,7 @@ spec:
           lifecycle: {{- . | nindent 12 }}
           {{- end }}
           resources: {{- toYaml .Values.agw.genaiToolbox.resources | nindent 12 }}
+        {{- if .Values.agw.kanga.enabled }}
         - name: agw-kanga
           image: {{ include "hush-agw.kangaImagePath" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
@@ -229,6 +230,7 @@ spec:
           lifecycle: {{- . | nindent 12 }}
           {{- end }}
           resources: {{- toYaml .Values.agw.kanga.resources | nindent 12 }}
+        {{- end }}
       volumes:
         - name: vector-sockets
           emptyDir: {}

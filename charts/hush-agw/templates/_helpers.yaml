@@ -258,8 +258,10 @@ Shared environment for the agw-controller (init + server).
   value: /etc/toolbox/tools.yaml
 - name: TOOLBOX_URL
   value: http://localhost:5000
+{{- if .Values.agw.kanga.enabled }}
 - name: KANGA_URL
   value: http://localhost:5101
+{{- end }}
 {{ include "hush-common.siloEnvs" (dict "store" .Values.agw.secretStore "path" "agw.secretStore" "root" . "azureClientIdPath" "agw.workloadIdentity.azure.clientId") }}
 {{- with (include "hush-common.awsWebIdentityEnvs" (include "hush-agw.workloadIdentityContext" . | fromYaml)) }}
 {{ . }}
@@ -286,8 +288,10 @@ Environment for the agw-vector container.
   valueFrom:
     fieldRef:
       fieldPath: metadata.name
+{{- if .Values.agw.kanga.enabled }}
 - name: KANGA_METRICS_ENDPOINT
   value: http://127.0.0.1:5102/metrics
+{{- end }}
 {{- end }}
 {{- end }}
 

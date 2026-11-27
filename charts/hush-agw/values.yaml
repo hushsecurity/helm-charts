@@ -1136,6 +1136,7 @@ agw:
 
   # The agw-kanga container.
   kanga:
+    enabled: true
     # Default resource requests/limits.
     resources:
       requests:
