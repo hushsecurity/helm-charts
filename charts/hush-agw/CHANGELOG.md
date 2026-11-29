@@ -4,6 +4,19 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- bump the app version to v0.21.1. The release asks nothing of the chart.
+
+  - an agent that calls a tool by the name a consent request gave it, such
+    as Slack's `slack_send_message` rather than `slack_slack_send_message`,
+    now reaches the tool instead of getting "unknown tool".
+  - the images take security fixes in their base packages (glibc, expat).
+
+  The rest of the release is internal improvements.
+
 ## hush-agw 0.13.1 - 2026-11-25
 
 ### Changed
