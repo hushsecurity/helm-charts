@@ -1093,8 +1093,9 @@ agw:
         memory: 512Mi
         ephemeral-storage: 1Gi
 
-  # Default resource requests/limits for the agw-agentgateway container.
+  # The agw-agentgateway container.
   agentgateway:
+    # Default resource requests/limits.
     resources:
       requests:
         cpu: 100m
@@ -1103,6 +1104,11 @@ agw:
       limits:
         memory: 512Mi
         ephemeral-storage: 1Gi
+
+    # Whether agw-agentgateway samples its memory allocations for a heap
+    # profile. The profile is mainly a development tool, and sampling costs CPU
+    # on every request. Do not enable it unless Hush support instructs you to.
+    heapProfiling: false
 
   # Default resource requests/limits for the agw-vector container.
   vector:
