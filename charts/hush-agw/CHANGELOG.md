@@ -4,6 +4,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- the `agw-agentgateway` container no longer samples its memory allocations
+  for a heap profile, which saves CPU on every request. Hush support may ask
+  you to turn the profile back on to investigate the gateway's memory use:
+
+  ```yaml
+  agw:
+    agentgateway:
+      heapProfiling: true
+  ```
+
 ## hush-agw 0.13.2 - 2026-11-29
 
 ### Changed
