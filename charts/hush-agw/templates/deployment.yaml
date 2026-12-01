@@ -94,6 +94,10 @@ spec:
             - name: CONNECTION_TERMINATION_DEADLINE
               value: {{ . }}s
             {{- end }}
+            {{- if not .Values.agw.agentgateway.heapProfiling }}
+            - name: PPROF_ALLOC_SAMPLE_RATE
+              value: "0"
+            {{- end }}
           ports:
             - name: gateway-http
               containerPort: 3001
