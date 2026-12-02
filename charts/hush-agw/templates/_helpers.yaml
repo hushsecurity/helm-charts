@@ -290,12 +290,12 @@ Annotations of the Hush AGW service account
 
 {{/*
 Annotations of the Hush AGW pod. With irsa or an Azure client id, the EKS or
-the Azure webhook hands the identity to the containers that reach the secret
-store only.
+the Azure webhook hands the identity to the containers that use it: the
+controller reaches the secret store with it, and agentgateway the org's models.
 */}}
 {{- define "hush-agw.podAnnotations" -}}
 {{- $identity := dict -}}
-{{- $skipped := list "agw-agentgateway" "agw-vector" "agw-genai-toolbox" -}}
+{{- $skipped := list "agw-vector" "agw-genai-toolbox" -}}
 {{- if .Values.agw.workloadIdentity.aws.irsa -}}
   {{- $_ := set $identity "eks.amazonaws.com/skip-containers" (join "," $skipped) -}}
 {{- end -}}

@@ -8,6 +8,13 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- the `agw-agentgateway` container gets the identity set under
+  `agw.workloadIdentity` too, so the gateway can call the Bedrock or Azure
+  models of LLM providers added in Hush with it, with no model key. Grant that
+  identity model access, e.g. `bedrock:InvokeModel` and
+  `bedrock:InvokeModelWithResponseStream`, or Cognitive Services OpenAI User on
+  an Azure resource.
+
 - the `agw-agentgateway` container no longer samples its memory allocations
   for a heap profile, which saves CPU on every request. Hush support may ask
   you to turn the profile back on to investigate the gateway's memory use:

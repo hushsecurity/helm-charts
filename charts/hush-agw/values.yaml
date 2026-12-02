@@ -760,7 +760,9 @@ agw:
 
   # Workload Identity configuration for the Hush AGW service account: the
   # identity an awssm, awsssm, gcpsm or az_key_vault secret store is reached
-  # with.
+  # with, and the one the gateway calls your Bedrock or Azure models with (or
+  # assumes a provider's role with). Grant it model access, e.g.
+  # bedrock:InvokeModel and bedrock:InvokeModelWithResponseStream.
   workloadIdentity:
     # AWS configuration
     aws:

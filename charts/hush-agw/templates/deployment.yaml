@@ -98,6 +98,9 @@ spec:
             - name: PPROF_ALLOC_SAMPLE_RATE
               value: "0"
             {{- end }}
+            {{- with (include "hush-common.awsWebIdentityEnvs" $wiCtx) }}
+            {{- . | nindent 12 }}
+            {{- end }}
           ports:
             - name: gateway-http
               containerPort: 3001
@@ -109,6 +112,9 @@ spec:
             - name: vector-sockets
               mountPath: /tmp/vector
             {{- include "hush-common.saTokenMaskVolumeMount" . | nindent 12 }}
+            {{- with (include "hush-common.awsWebIdentityVolumeMount" $wiCtx) }}
+            {{- . | nindent 12 }}
+            {{- end }}
           readinessProbe:
             httpGet:
               path: {{ include "hush-agw.readinessPath" . }}
