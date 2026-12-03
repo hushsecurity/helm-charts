@@ -18,6 +18,21 @@ All notable changes to this project will be documented in this file.
       heapProfiling: true
   ```
 
+- bump the app version to v0.22.0. The release asks nothing of the chart.
+
+  - an MCP server that checks the protocol version header before anything
+    else, as servers built on the Go SDK do, now accepts the gateway's
+    connection instead of refusing it.
+  - an agent asking a user for consent can say why, and the user sees the
+    reason in the consent prompt.
+  - tool search and tool calls are faster and take less CPU on a gateway
+    with many apps.
+  - the gateway issues Redis Cloud, Statsig and Cloudflare R2 dynamic
+    credentials, and reads a MySQL credential's `ssl_mode` as MySQL's
+    `--ssl-mode` does.
+
+  The rest of the release is internal improvements.
+
 ## hush-agw 0.13.2 - 2026-11-29
 
 ### Changed
