@@ -68,6 +68,10 @@ spec:
           volumeMounts:
             - name: vector-socket-dir
               mountPath: /tmp/vector
+            - name: vector-data-dir
+              mountPath: /var/lib/vector
+            - name: vector-token-dir
+              mountPath: /var/lib/vector/token
             {{- include "hush-common.k8sSecretsProjectionVolumeMount" . | nindent 12 }}
           env:
             {{- include "hush-am.mandatoryEnvsWithPassword" . | nindent 12 }}
@@ -88,6 +92,13 @@ spec:
           emptyDir: {}
         - name: vector-socket-dir
           emptyDir:
+            sizeLimit: 1Mi
+        - name: vector-data-dir
+          emptyDir:
+            sizeLimit: 1Mi
+        - name: vector-token-dir
+          emptyDir:
+            medium: Memory
             sizeLimit: 1Mi
         {{- include "hush-common.k8sSecretsProjectionVolume" . | nindent 8 }}
 {{- end }}
