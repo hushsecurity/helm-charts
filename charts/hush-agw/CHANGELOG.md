@@ -4,6 +4,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- the `agw-vector` container keeps the Hush token on a memory-backed volume
+  of its own, so that the token never reaches the node's disk, and the
+  container writes nothing to its root filesystem and runs where a policy
+  requires a read-only root filesystem.
+
 ## hush-agw 0.14.0 - 2026-12-03
 
 ### Changed
