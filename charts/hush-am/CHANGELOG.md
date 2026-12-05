@@ -11,6 +11,9 @@ All notable changes to this project will be documented in this file.
 - the `vector` containers keep their data directory, `/var/lib/vector`, on a
   volume of their own and no longer write to their root filesystem, so they
   run where a policy requires a read-only root filesystem.
+- the `vector` containers refuse to run as root. They need a vector image
+  that runs as a non-root user, so setting `image.tag` to an older build
+  stops them from starting.
 
 ## hush-am 0.34.1 - 2026-11-24
 
