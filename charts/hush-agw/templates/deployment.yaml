@@ -164,6 +164,8 @@ spec:
           volumeMounts:
             - name: vector-sockets
               mountPath: /tmp/vector
+            - name: vector-token
+              mountPath: /var/lib/vector/token
             {{- include "hush-common.k8sSecretsProjectionVolumeMount" . | nindent 12 }}
           startupProbe:
             exec:
@@ -193,6 +195,10 @@ spec:
       volumes:
         - name: vector-sockets
           emptyDir: {}
+        - name: vector-token
+          emptyDir:
+            medium: Memory
+            sizeLimit: 1Mi
         - name: genai-toolbox-config
           emptyDir:
             medium: Memory
