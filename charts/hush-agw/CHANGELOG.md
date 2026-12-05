@@ -12,6 +12,9 @@ All notable changes to this project will be documented in this file.
   of its own, so that the token never reaches the node's disk, and the
   container writes nothing to its root filesystem and runs where a policy
   requires a read-only root filesystem.
+- the `agw-vector` container refuses to run as root. It needs a vector
+  image that runs as a non-root user, so setting `image.tag` to an older
+  build stops it from starting.
 
 ## hush-agw 0.14.0 - 2026-12-03
 
