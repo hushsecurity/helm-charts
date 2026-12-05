@@ -160,6 +160,8 @@ spec:
         - name: agw-vector
           image: {{ include "hush-agw.vectorImagePath" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            runAsNonRoot: true
           env: {{- include "hush-agw.vectorEnv" . | nindent 12 }}
           volumeMounts:
             - name: vector-sockets
