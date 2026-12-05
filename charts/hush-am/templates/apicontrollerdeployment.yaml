@@ -62,6 +62,8 @@ spec:
         - name: vector
           image: {{ include "hush-am.accessManagerVectorImagePath" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            runAsNonRoot: true
           {{- with .Values.apiController.vectorResources }}
           resources: {{- toYaml . | nindent 12 }}
           {{- end }}

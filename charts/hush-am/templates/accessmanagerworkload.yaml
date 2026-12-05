@@ -300,6 +300,8 @@ spec:
         - name: vector
           image: {{ include "hush-am.accessManagerVectorImagePath" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          securityContext:
+            runAsNonRoot: true
           {{- with and .Values.accessManager .Values.accessManager.vectorResources }}
           resources: {{- toYaml . | nindent 12 }}
           {{- end }}
