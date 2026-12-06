@@ -4,6 +4,34 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- bump the app version to `v0.35.0`.
+
+  - credentials for Cloudflare: an account API token with the permission
+    groups, resources and client IP addresses the privilege names, created on
+    grant and deleted on revoke. The same token also serves as S3 credentials
+    for R2. The token expires after 730 days. The root token needs the
+    `Account API Tokens` `Edit` permission, and the access manager must reach
+    `api.cloudflare.com`.
+  - Cloudflare R2 credentials are no longer created or revoked. Grant R2
+    buckets through the `r2_buckets` grants of a Cloudflare privilege instead.
+  - a user claims authority must serve its keys from an HTTPS `jwks_uri` that
+    does not redirect, in at most 64 KiB, and userinfo is read over HTTPS only.
+    A policy that relies on an `http` or redirecting `jwks_uri`, or on userinfo
+    from an `http` issuer, stops matching until those URLs move to HTTPS and the
+    `jwks_uri` names the final location of the keys.
+  - tokens of a user claims authority keep verifying while the authority fails
+    to serve its keys, even after a token with an unknown key arrives, and a
+    key the authority removes is refused within about 15 minutes.
+  - some new or changed policies, such as several created together, no longer
+    wait up to 10 minutes before workloads can use them.
+  - the diagnostics report is logged as one line, so log collectors keep it as
+    one entry rather than one entry per line, some of them marked as errors.
+  - glibc security fixes.
+
 ## hush-am 0.34.1 - 2026-11-24
 
 ### Changed
