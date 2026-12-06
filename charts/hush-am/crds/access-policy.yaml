@@ -57,6 +57,16 @@ spec:
                 description:
                   type: string
                   description: Human-readable description of this policy.
+                tags:
+                  type: object
+                  maxProperties: 20
+                  additionalProperties:
+                    type: string
+                    maxLength: 63
+                  x-kubernetes-validations:
+                    - rule: "self.all(k, k.matches('^[a-zA-Z][a-zA-Z0-9_.-]{0,62}$'))"
+                      message: "tag keys must be 1-63 characters of [a-zA-Z0-9_.-], starting with a letter"
+                  description: "Tags sent to Hush UAM; omitted leaves them untouched, {} clears them."
                 enabled:
                   type: boolean
                   description: >
