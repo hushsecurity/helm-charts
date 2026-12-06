@@ -9,7 +9,7 @@ optional = true
 
 [tool.poetry.group.ci.dependencies]
 pytest = "^9.2.0"
-pylint = "^4.1.4"
+pylint = "^4.1.5"
 ruff = "^0.17.6"
 pyyaml = "^6.0.4"
 
