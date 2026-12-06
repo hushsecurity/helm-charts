@@ -6,6 +6,35 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Added
+
+- `spec.tags` on `AccessCredential` and `AccessPolicy`: a map of tags such as
+  `owner: payments`, sent to Hush UAM, where hush-exporter can turn them into
+  metric labels. An empty value makes a key-only tag.
+
+  ```yaml
+  apiVersion: am.hush.security/v1alpha1
+  kind: AccessPolicy
+  spec:
+    tags:
+      owner: payments
+      pci: ""
+  ```
+
+  As with `priority`, a manifest that omits `tags` leaves the tags in Hush
+  UAM unchanged; `tags: {}` clears them.
+
+  **Apply the CRDs before upgrading**, as described under Upgrading in this
+  chart's README -- `helm upgrade` never updates them. Until they are
+  applied, `kubectl apply` refuses a manifest that sets `tags`, and a client
+  that skips field validation stores the manifest without them.
+
+  **Add `tags` to a manifest only after the upgrade has finished.** Tags set
+  earlier can be dropped from the stored credential or policy, or never
+  reach Hush UAM, and nothing reports it. To recover them, re-apply the
+  manifest after the upgrade together with another change to its spec, such
+  as its `description`.
+
 ### Changed
 
 - the `vector` containers keep their data directory, `/var/lib/vector`, on a
