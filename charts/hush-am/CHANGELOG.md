@@ -11,6 +11,8 @@ All notable changes to this project will be documented in this file.
 - the `vector` containers keep their data directory, `/var/lib/vector`, on a
   volume of their own and no longer write to their root filesystem, so they
   run where a policy requires a read-only root filesystem.
+- the `spire-server` container runs with group `1000` rather than the root
+  group.
 
 ## hush-am 0.34.2 - 2026-12-06
 
