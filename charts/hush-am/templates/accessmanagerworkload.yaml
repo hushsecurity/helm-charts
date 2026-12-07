@@ -152,6 +152,8 @@ spec:
             - name: MUFASA_SPIRE_SERVER_LOG_LEVEL
               value: {{ . | quote }}
             {{- end }}
+          securityContext:
+            runAsGroup: 1000
         - name: access-manager
           image: {{ include "hush-am.accessManagerImagePath" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
