@@ -37,6 +37,27 @@ All notable changes to this project will be documented in this file.
 
 ### Changed
 
+- bump the app version to `v0.36.0`.
+
+  - the access manager, admission controller, diag and `vector` containers,
+    and the `hush-init` and `hush-files` containers that the injector adds to
+    workloads, run as uid 65532 rather than root, unless the pod sets
+    `runAsUser`. The api-controller moves from uid 999 to 65532.
+  - `accessManager.port` and `admissionController.port` must be 1024 or
+    above, unless the network namespace of the pod lowers
+    `net.ipv4.ip_unprivileged_port_start`. On the host network, where the
+    access manager runs by default, that is the node's own setting.
+  - a workload that sets `runAsNonRoot` without `runAsUser` starts with its
+    injected secrets. Until now the kubelet refused to start `hush-init`.
+  - a pod that sets `runAsUser` and has a volume policy along with a workload
+    identity federation or GitHub App policy no longer fails to start when
+    `admissionController.injectorFailureStrategy` is `abort`, and no longer
+    logs a failure at every refresh of its secrets.
+
+- bump the default spire-agent image to `v0.36.0`, which keeps SPIRE 1.15.5
+  and brings glibc security fixes. The upgrade restarts spire-agent on every
+  node.
+
 - the `vector` containers keep their data directory, `/var/lib/vector`, on a
   volume of their own and no longer write to their root filesystem, so they
   run where a policy requires a read-only root filesystem.
