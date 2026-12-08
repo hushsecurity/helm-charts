@@ -4,6 +4,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- the new `agw.agentgateway.podMonitor` creates a Prometheus Operator
+  PodMonitor that scrapes the gateway's metrics from every gateway pod. It is
+  off by default; turn it on where the Prometheus Operator runs, with the
+  label your Prometheus selects its monitors by, for example:
+
+  ```yaml
+  agw:
+    agentgateway:
+      podMonitor:
+        enabled: true
+        labels:
+          release: prometheus
+        interval: 30s
+  ```
+
 ## hush-agw 0.15.0 - 2026-12-08
 
 ### Changed
