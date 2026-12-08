@@ -13,6 +13,22 @@ All notable changes to this project will be documented in this file.
   container writes nothing to its root filesystem and runs where a policy
   requires a read-only root filesystem.
 
+- bump the app version to v0.23.0. It needs the `agw-vector` token volume
+  above, and asks nothing else of the chart.
+
+  - on an Okta gateway, an admin can let users reach apps that support Cross
+    App Access with their Okta sign-in, without connecting to each app.
+  - after an org switches its sign-in app, users connect to their apps right
+    away instead of failing for up to an hour.
+  - agents that support the MCP Skills extension get the org's skills through
+    it, once Hush enables it for the organization.
+  - the gateway issues Cloudflare API token dynamic credentials.
+  - tool calls are faster and take less CPU on a gateway with many apps.
+  - the `agw-vector` container runs as a non-root user, and the images take
+    security fixes in their base packages (OpenSSL).
+
+  The rest of the release is internal improvements.
+
 ## hush-agw 0.14.0 - 2026-12-03
 
 ### Changed
