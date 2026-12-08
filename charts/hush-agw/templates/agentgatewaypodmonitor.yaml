@@ -1,0 +1,21 @@
+{{- $podMonitor := .Values.agw.agentgateway.podMonitor | default dict -}}
+{{- if $podMonitor.enabled }}
+{{- $labels := include "hush-common.labels" . | fromYaml }}
+{{- $_ := set $labels "app.kubernetes.io/component" "gateway-agentgateway-pod-monitor" }}
+apiVersion: monitoring.coreos.com/v1
+kind: PodMonitor
+metadata:
+  name: {{ printf "%s-agentgateway" (include "hush-common.fullName" .) }}
+  labels: {{- merge (dict) ($podMonitor.labels | default dict) $labels | toYaml | nindent 4 }}
+  namespace: {{ include "hush-common.namespace" . }}
+spec:
+  selector:
+    matchLabels: {{- include "hush-common.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: gateway
+  podMetricsEndpoints:
+    - port: metrics
+      path: /metrics
+      {{- with $podMonitor.interval }}
+      interval: {{ . | quote }}
+      {{- end }}
+{{- end }}

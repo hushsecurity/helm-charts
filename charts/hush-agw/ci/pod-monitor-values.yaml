@@ -1,0 +1,13 @@
+commonLabels:
+  release: other
+agw:
+  hostname: gw.example.com
+  agentgateway:
+    podMonitor:
+      enabled: true
+      labels:
+        release: prometheus
+      interval: 30s
+hushDeployment:
+  token: dummy-token
+  password: dummy-password
