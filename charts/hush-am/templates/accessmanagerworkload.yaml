@@ -91,7 +91,7 @@ spec:
               mkdir -p {{ include "hush-am.spireServerLogDirMountPath" . }}
               chown 1000:1000 {{ include "hush-am.spireServerLogDirMountPath" . }}
               . /usr/local/bin/hdc.sh
-              /mufasa init
+              /mufasa init && chown -R 65532:65532 {{ include "hush-am.accessManagerDataDirPath" . }}
           env:
             {{- include "hush-am.accessManagerEnvs" . | nindent 12 }}
           securityContext:
