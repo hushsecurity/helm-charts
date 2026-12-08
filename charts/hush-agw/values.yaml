@@ -1110,6 +1110,18 @@ agw:
     # on every request. Do not enable it unless Hush support instructs you to.
     heapProfiling: false
 
+    # A Prometheus Operator PodMonitor that scrapes the metrics agw-agentgateway
+    # serves on its 'metrics' port, 15020, from every gateway pod. It needs the
+    # monitoring.coreos.com CRDs, which the Prometheus Operator installs.
+    podMonitor:
+      enabled: false
+      # Labels added to the PodMonitor, such as the one your Prometheus selects
+      # its monitors by (often 'release: <name of the Prometheus release>').
+      labels: {}
+      # How often each pod is scraped, such as '30s'. Empty takes the
+      # Prometheus default.
+      interval: ""
+
   # Default resource requests/limits for the agw-vector container.
   vector:
     resources:
