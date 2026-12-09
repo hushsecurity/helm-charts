@@ -68,6 +68,8 @@ spec:
         - name: diag
           image: {{ include "hush-am.diagImagePath" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
+          args:
+            {{- include "hush-am.diagArgs" . | nindent 12 }}
           resources:
             {{- toYaml .Values.diagnostics.resources | nindent 12 }}
           volumeMounts:

@@ -1,0 +1,10 @@
+---
+hushDeployment:
+  token: "ZDE6em9uZTpyZWFsbTpvcmctaWQ6ZGVwbG95bWVudC1pZA=="
+  password: "koko.password"
+
+diagnostics:
+  enabled: true
+  interval: "6h"
+  retryInterval: "10m"
+  perCheckTimeout: "45s"

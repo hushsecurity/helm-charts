@@ -685,6 +685,69 @@ Diag envs
 {{- end }}
 
 {{/*
+Diag duration
+
+Takes a dict with the "name" of a value under diagnostics, its "value" and
+the "min" number of seconds it may be, and returns the value once it is known
+to be a duration diag can parse, no shorter than that and no longer than a
+year. diag runs its checks back to back on a zero interval, so the floor is
+what keeps a mistyped value from flooding the cluster and the management
+plane. It does not start on a duration too long for it to hold, some 292
+years, and the ceiling is a plainer bound well below that.
+
+The value is taken in whole hours, minutes and seconds only, which diag does
+not require, so that the template can add them up to compare.
+*/}}
+{{- define "hush-am.diagDuration" -}}
+{{- $value := .value -}}
+{{- if not (and (kindIs "string" $value) (regexMatch "^([0-9]+[hms])+$" $value)) -}}
+    {{- fail (printf "'diagnostics.%s' must be a duration in whole hours, minutes and seconds, such as \"15m\" or \"1h30m\", but is %s" .name (toJson $value)) -}}
+{{- end -}}
+{{- $unitSeconds := dict "h" 3600 "m" 60 "s" 1 -}}
+{{- $maxSeconds := 31536000 -}}
+{{- $seconds := 0 -}}
+{{- range regexFindAll "[0-9]+[hms]" $value -1 -}}
+    {{- $unit := trunc -1 . -}}
+    {{- $number := trimSuffix $unit . -}}
+    {{- if gt (len $number) 9 -}}
+        {{- /* too long to multiply without overflow, and above the ceiling in any unit */ -}}
+        {{- $seconds = add $seconds $maxSeconds 1 -}}
+    {{- else -}}
+        {{- $seconds = add $seconds (mul (atoi $number) (get $unitSeconds $unit)) -}}
+    {{- end -}}
+{{- end -}}
+{{- if lt $seconds (int .min) -}}
+    {{- fail (printf "'diagnostics.%s' must be at least %s, but is %s" .name (ternary (printf "%dm" (div .min 60)) (printf "%ds" .min) (eq (mod .min 60) 0)) (toJson $value)) -}}
+{{- end -}}
+{{- if gt $seconds $maxSeconds -}}
+    {{- fail (printf "'diagnostics.%s' must be at most 8760h, a year, but is %s" .name (toJson $value)) -}}
+{{- end -}}
+{{- $value -}}
+{{- end }}
+
+{{/*
+Diag args
+
+The image's own default is "--daemon --report --json"; setting args replaces
+it, so those three are repeated here.
+*/}}
+{{- define "hush-am.diagArgs" -}}
+{{- $diag := .Values.diagnostics -}}
+- --daemon
+- --report
+- --json
+{{- with $diag.interval }}
+- {{ printf "--interval=%s" (include "hush-am.diagDuration" (dict "name" "interval" "value" . "min" 60)) | quote }}
+{{- end }}
+{{- with $diag.retryInterval }}
+- {{ printf "--retry-interval=%s" (include "hush-am.diagDuration" (dict "name" "retryInterval" "value" . "min" 60)) | quote }}
+{{- end }}
+{{- with $diag.perCheckTimeout }}
+- {{ printf "--timeout=%s" (include "hush-am.diagDuration" (dict "name" "perCheckTimeout" "value" . "min" 1)) | quote }}
+{{- end }}
+{{- end }}
+
+{{/*
 Access Manager Kind
 */}}
 {{- define "hush-am.accessManagerKind" -}}
