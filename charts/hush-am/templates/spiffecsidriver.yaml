@@ -1,0 +1,16 @@
+{{- if include "hush-am.spireAgentCsiDriverEnabled" . }}
+---
+apiVersion: storage.k8s.io/v1
+kind: CSIDriver
+metadata:
+  name: {{ include "hush-am.spireAgentCsiDriverName" . }}
+  labels: {{- include "hush-common.labels" . | nindent 4 }}
+    app.kubernetes.io/component: spire-agent-csi-driver
+
+spec:
+  attachRequired: false
+  podInfoOnMount: true
+  fsGroupPolicy: None
+  volumeLifecycleModes:
+    - Ephemeral
+{{- end }}

@@ -256,12 +256,17 @@ spec:
               value: {{ .Values.admissionController.caBundleRepatchInterval | quote }}
             - name: MUFASA_POLICY_DB_PATH
               value: {{ include "hush-am.policyDbFilePath" . }}
-            - name: MUFASA_SPIRE_AGENT_HOST_DIR
-              value: {{ .Values.spireAgent.hostDir }}
             - name: MUFASA_SPIRE_AGENT_HOST_DIR_MOUNT_PATH
               value: {{ include "hush-am.spireAgentSocketDirMountPath" . }}
             - name: MUFASA_SPIRE_AGENT_SOCKET_PATH
               value: {{ include "hush-am.spireAgentSocketPath" . }}
+            {{- if include "hush-am.spireAgentCsiDriverEnabled" . }}
+            - name: MUFASA_SPIRE_AGENT_CSI_DRIVER
+              value: {{ include "hush-am.spireAgentCsiDriverName" . }}
+            {{- else }}
+            - name: MUFASA_SPIRE_AGENT_HOST_DIR
+              value: {{ .Values.spireAgent.hostDir }}
+            {{- end }}
             - name: MUFASA_REST_SERVER_ADDRESS
               value: {{ include "hush-am.accessManagerRestAddress" . }}
             - name: MUFASA_INJECTOR_IMAGE_PULL_POLICY

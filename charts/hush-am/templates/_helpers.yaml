@@ -12,6 +12,20 @@ Create a default fully qualified app name for Spire Agent
 {{- printf "%s-spire-agent" (include "hush-common.fullName" .) | trunc 63 }}
 {{- end }}
 
+{{- define "hush-am.spiffeCsiDriverFullName" -}}
+{{- printf "%s-spiffe-csi-driver" (include "hush-common.fullName" .) | trunc 63 }}
+{{- end }}
+
+{{- define "hush-am.spireAgentCsiDriverName" -}}
+csi.spire.am.hush.security
+{{- end }}
+
+{{- define "hush-am.spireAgentCsiDriverEnabled" -}}
+{{- if dig "csiDriver" "enabled" false .Values.spireAgent -}}
+true
+{{- end -}}
+{{- end }}
+
 {{/*
 The name of Role to update spire server's bundle publisher ConfigMap.
 */}}
@@ -98,6 +112,24 @@ Image path for Spire Agent container.
     "registry" (include "hush-common.imageRegistry" .)
     "repository" .Values.image.spireAgentRepository
     "tag" (.Values.image.spireAgentTag | default "v0.36.0")
+-}}
+{{- include "hush-common.buildImagePath" $ctx -}}
+{{- end }}
+
+{{- define "hush-am.spiffeCsiDriverImagePath" -}}
+{{- $ctx := dict
+    "registry" (include "hush-common.imageRegistry" .)
+    "repository" (.Values.image.spiffeCsiDriverRepository | default "am-spiffe-csi-driver")
+    "tag" (.Values.image.csiDriverTag | default "v0.37.0")
+-}}
+{{- include "hush-common.buildImagePath" $ctx -}}
+{{- end }}
+
+{{- define "hush-am.csiNodeDriverRegistrarImagePath" -}}
+{{- $ctx := dict
+    "registry" (include "hush-common.imageRegistry" .)
+    "repository" (.Values.image.csiNodeDriverRegistrarRepository | default "am-csi-node-driver-registrar")
+    "tag" (.Values.image.csiDriverTag | default "v0.37.0")
 -}}
 {{- include "hush-common.buildImagePath" $ctx -}}
 {{- end }}
