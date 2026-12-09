@@ -4,6 +4,17 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- the gateway pod runs an `agw-scanner` container, which scans tool results
+  for the apps that configure scans. It uses the `agw-scanner` image from the
+  chart's registry, and its resources are the new `agw.scanner.resources`
+  value; an upgrade with `--reuse-values` runs it without requests or limits
+  until it is set. A starting gateway pod takes traffic only once it has
+  received its apps' scans from Hush.
+
 ## hush-agw 0.16.0 - 2026-12-13
 
 ### Added
