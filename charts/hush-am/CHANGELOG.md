@@ -4,6 +4,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Fixed
+
+- `diagnostics.interval`, `diagnostics.retryInterval` and
+  `diagnostics.perCheckTimeout` were ignored and now take effect. With the
+  defaults, the retry interval becomes 15 minutes, as documented, rather
+  than 5.
+
 ## hush-am 0.35.0 - 2026-12-08
 
 ### Added
