@@ -1188,6 +1188,36 @@ diagnostics:
   # Per-check timeout passed to the diagnostics binary.
   perCheckTimeout: "30s"
 
+  # Checks to run. Empty runs all of them. A check that is not listed is not
+  # run and not reported.
+  #
+  # The checks are: admission, pods, registry, rest-port, secret-store,
+  # spire, webhook-cert. A name that is not a check stops the diagnostics
+  # container from starting.
+  #
+  # Example:
+  # checks:
+  #   - spire
+  #   - secret-store
+  checks: []
+
+  # Checks to leave out of the ones that `checks` selects. A check listed
+  # here is not run; it is still reported, with status "skipped", and does
+  # not affect the overall result. Prefer it to `checks` for leaving a check
+  # out: a check added in a later version then runs without a change here.
+  #
+  # The names are those of `checks`, and a name that is not a check stops the
+  # diagnostics container from starting as well.
+  #
+  # Needs an app version later than v0.36.0. With an older one, set through
+  # `image.tag`, the diagnostics container does not start when this list is
+  # not empty.
+  #
+  # Example:
+  # skipChecks:
+  #   - registry
+  skipChecks: []
+
   resources:
     requests:
       cpu: 50m

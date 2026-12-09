@@ -1,6 +1,8 @@
+import json
+import os
 import subprocess
 import pytest
-from common.chart import template
+from common.chart import AM_CHART, template
 
 IMAGE_DEFAULT_ARGS = ["--daemon", "--report", "--json"]
 
@@ -17,7 +19,9 @@ def _diag_args(docs):
 
 # The diag container gets its arguments from the chart, which replaces the
 # image's own "--daemon --report --json", so the chart repeats those and adds
-# the cadence and the per-check timeout from its values.
+# the cadence and the per-check timeout from its values. By default all the
+# checks run and none is skipped, and "--checks" and "--skip-checks" are then
+# left out altogether.
 def test_diag_args_carry_the_default_values():
     # Render the chart with its defaults.
     args = _diag_args(template())
@@ -58,6 +62,124 @@ def test_diag_args_leave_out_an_empty_value():
 
     # The other flags stay and the emptied one is gone.
     assert args == IMAGE_DEFAULT_ARGS + ["--interval=12h", "--timeout=30s"]
+
+
+# The checks to skip are passed as one comma-separated flag, in the order
+# given. Simulates skipping one check and skipping two.
+@pytest.mark.parametrize(
+    "checks", [["registry"], ["registry", "pods"]], ids=["one", "two"]
+)
+def test_diag_args_carry_the_checks_to_skip(checks):
+    # Render the chart with the list of checks to skip.
+    sets = " ".join(
+        f"--set diagnostics.skipChecks[{i}]={name}" for i, name in enumerate(checks)
+    )
+    args = _diag_args(template(sets))
+
+    # The list follows the default arguments as a single flag.
+    assert args[-1] == "--skip-checks=" + ",".join(checks)
+    assert args[:-1] == IMAGE_DEFAULT_ARGS + [
+        "--interval=12h",
+        "--retry-interval=15m",
+        "--timeout=30s",
+    ]
+
+
+# The checks to run are passed the same way, as "--checks". By default the
+# flag is left out and the binary runs all of them. Simulates running one
+# check and running two.
+@pytest.mark.parametrize(
+    "checks", [["spire"], ["spire", "secret-store"]], ids=["one", "two"]
+)
+def test_diag_args_carry_the_checks_to_run(checks):
+    # Render the chart with the list of checks to run.
+    sets = " ".join(
+        f"--set diagnostics.checks[{i}]={name}" for i, name in enumerate(checks)
+    )
+    args = _diag_args(template(sets))
+
+    # The list follows the default arguments as a single flag.
+    assert args[-1] == "--checks=" + ",".join(checks)
+    assert args[:-1] == IMAGE_DEFAULT_ARGS + [
+        "--interval=12h",
+        "--retry-interval=15m",
+        "--timeout=30s",
+    ]
+
+
+# Both lists can be set at once: the binary leaves the skipped checks out of
+# the ones selected, so the chart passes each list in its own flag.
+def test_diag_args_carry_both_lists():
+    # Render the chart with two checks to run, one of them skipped.
+    args = _diag_args(
+        template(
+            "--set diagnostics.checks[0]=spire"
+            " --set diagnostics.checks[1]=registry"
+            " --set diagnostics.skipChecks[0]=registry"
+        )
+    )
+
+    # The checks to run come first, then the ones to skip.
+    assert args[-2:] == ["--checks=spire,registry", "--skip-checks=registry"]
+
+
+# Lists given in a values file reach the flags as those given with "--set"
+# do. Simulates the two values files that the chart lints.
+@pytest.mark.parametrize(
+    "filename,expected",
+    [
+        ("diagnostics-checks-values.yaml", ["--checks=spire,secret-store"]),
+        ("diagnostics-skip-checks-values.yaml", ["--skip-checks=registry,pods"]),
+    ],
+    ids=["checks", "skip-checks"],
+)
+def test_diag_args_carry_the_lists_of_a_values_file(filename, expected):
+    # Render the chart with the values file.
+    args = _diag_args(template(f"-f {os.path.join(AM_CHART, 'ci', filename)}"))
+
+    # The values of the file close the arguments.
+    assert args[-len(expected) :] == expected
+
+
+# Each list must be a list: the chart refuses a string or a map in its place
+# and says what it expects, rather than pass diag something else than the
+# install meant.
+@pytest.mark.parametrize("value", ["checks", "skipChecks"])
+@pytest.mark.parametrize("given", ["=registry", ".registry=true"], ids=["str", "map"])
+def test_diag_check_lists_must_be_lists(value, given):
+    # Render the chart with something else in place of the list.
+    with pytest.raises(subprocess.CalledProcessError) as exc:
+        template(f"--set diagnostics.{value}{given}", trace_err=False)
+
+    # The render fails naming the value.
+    expected = f"'diagnostics.{value}' must be a list of check names"
+    assert expected in exc.value.stderr
+
+
+# Every item must look like a check name. An empty item alone would make diag
+# run all the checks, and an empty item among others would stop it from
+# starting. diag splits an item with a comma into names, so one such item can
+# carry an empty name as well, as "spire," does. The chart refuses them at
+# render. Simulates an empty item, a null, a number and two names in one item.
+@pytest.mark.parametrize("value", ["checks", "skipChecks"])
+@pytest.mark.parametrize(
+    "item,shown",
+    [("", '""'), (None, "null"), (7, "7"), ("spire,pods", '"spire,pods"')],
+    ids=["empty", "null", "number", "comma"],
+)
+def test_diag_check_list_items_must_be_names(tmp_path, value, item, shown):
+    # Render the chart with a good item followed by the bad one. JSON is
+    # YAML, and keeps the type of the item.
+    values = tmp_path / "values.yaml"
+    values.write_text(json.dumps({"diagnostics": {value: ["spire", item]}}))
+    with pytest.raises(subprocess.CalledProcessError) as exc:
+        template(f"-f {values}", trace_err=False)
+
+    # The render fails naming the value and the item.
+    expected = (
+        f"'diagnostics.{value}' must be a list of check names, but has the item {shown}"
+    )
+    assert expected in exc.value.stderr
 
 
 # The cadence and the timeout must be durations that diag can parse. They
