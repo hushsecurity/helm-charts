@@ -726,6 +726,28 @@ not require, so that the template can add them up to compare.
 {{- end }}
 
 {{/*
+Diag check list
+
+Takes a dict with the "name" of a value under diagnostics and its "value",
+a list of check names, and returns the names joined with commas. Returns
+nothing for an empty list.
+*/}}
+{{- define "hush-am.diagCheckList" -}}
+{{- $value := .value -}}
+{{- if $value -}}
+    {{- if not (kindIs "slice" $value) -}}
+        {{- fail (printf "'diagnostics.%s' must be a list of check names" .name) -}}
+    {{- end -}}
+    {{- range $value -}}
+        {{- if not (and (kindIs "string" .) (regexMatch "^[a-z][a-z0-9-]*$" .)) -}}
+            {{- fail (printf "'diagnostics.%s' must be a list of check names, but has the item %s" $.name (toJson .)) -}}
+        {{- end -}}
+    {{- end -}}
+    {{- join "," $value -}}
+{{- end -}}
+{{- end }}
+
+{{/*
 Diag args
 
 The image's own default is "--daemon --report --json"; setting args replaces
@@ -744,6 +766,12 @@ it, so those three are repeated here.
 {{- end }}
 {{- with $diag.perCheckTimeout }}
 - {{ printf "--timeout=%s" (include "hush-am.diagDuration" (dict "name" "perCheckTimeout" "value" . "min" 1)) | quote }}
+{{- end }}
+{{- with (include "hush-am.diagCheckList" (dict "name" "checks" "value" $diag.checks)) }}
+- {{ printf "--checks=%s" . | quote }}
+{{- end }}
+{{- with (include "hush-am.diagCheckList" (dict "name" "skipChecks" "value" $diag.skipChecks)) }}
+- {{ printf "--skip-checks=%s" . | quote }}
 {{- end }}
 {{- end }}
 
