@@ -113,6 +113,12 @@ image:
   # When not defined the chart's default Spire Agent version is used.
   spireAgentTag: ""
 
+  # Custom tag for the SPIFFE CSI driver and CSI node driver registrar images.
+  # Changes must be coordinated with Hush support team.
+  #
+  # When not defined the chart's default version of them is used.
+  csiDriverTag: ""
+
   # Image repository for Access Manager container
   accessManagerRepository: am-access-manager
 
@@ -124,6 +130,12 @@ image:
 
   # Image repository for Access Management Spire Agent container
   spireAgentRepository: am-spire-agent
+
+  # Image repository for the SPIFFE CSI driver container
+  spiffeCsiDriverRepository: am-spiffe-csi-driver
+
+  # Image repository for the CSI node driver registrar container
+  csiNodeDriverRegistrarRepository: am-csi-node-driver-registrar
 
   # Image repository for Admission Controller container
   admissionControllerRepository: am-admission-controller
@@ -773,6 +785,30 @@ accessManager:
 spireAgent:
   # Host directory for Spire Agent socket
   hostDir: "/var/lib/hush-security/am-spire-agent"
+
+  # Mount the Spire Agent socket into injected workloads through a CSI driver
+  # rather than a hostPath volume, which Pod Security "baseline" and
+  # "restricted" forbid.
+  #
+  # The chart runs the driver on the nodes Spire Agent runs on. A workload pod
+  # on a node where the driver is not running yet waits in ContainerCreating
+  # until it is.
+  csiDriver:
+    enabled: false
+
+    # Root directory of the kubelet on the nodes
+    kubeletDir: "/var/lib/kubelet"
+
+    # Resource requests/limits for each container of the CSI driver
+    resources:
+      limits:
+        cpu: "100m"
+        memory: "64Mi"
+        ephemeral-storage: "64Mi"
+      requests:
+        cpu: "10m"
+        memory: "32Mi"
+        ephemeral-storage: "16Mi"
 
   # Skip kubelet certificate verification
   skipKubeletVerification: true
