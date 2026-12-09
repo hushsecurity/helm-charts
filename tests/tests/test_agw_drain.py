@@ -6,7 +6,7 @@ AGW_BASE = "--set agw.hostname=gw.example.com"
 
 NO_CLAIM = "--set agw.persistence.enabled=false"
 
-SIDECARS = ["agw-controller", "agw-vector", "agw-genai-toolbox"]
+SIDECARS = ["agw-controller", "agw-vector", "agw-genai-toolbox", "agw-scanner"]
 
 
 def _pod(extra_args="", claim=False):

@@ -123,6 +123,7 @@ spec:
           image: {{ include "hush-agw.controllerImagePath" . }}
           imagePullPolicy: {{ .Values.image.pullPolicy }}
           env: {{- include "hush-agw.controllerEnv" . | nindent 12 }}
+            {{- include "hush-agw.controllerScannerEnv" . | nindent 12 }}
           ports:
             - name: http
               containerPort: 8080
@@ -192,6 +193,39 @@ spec:
           lifecycle: {{- . | nindent 12 }}
           {{- end }}
           resources: {{- toYaml .Values.agw.genaiToolbox.resources | nindent 12 }}
+        - name: agw-scanner
+          image: {{ include "hush-agw.scannerImagePath" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: PORT
+              value: {{ include "hush-agw.scannerHttpPort" . | quote }}
+            - name: GRPC_PORT
+              value: {{ include "hush-agw.scannerGrpcPort" . | quote }}
+            - name: INTERNAL_PORT
+              value: {{ include "hush-agw.scannerInternalPort" . | quote }}
+            - name: WARDEN_PORT
+              value: {{ include "hush-agw.controllerLocalPort" . | quote }}
+          ports:
+            - name: scanner-http
+              containerPort: {{ include "hush-agw.scannerHttpPort" . }}
+            - name: scanner-extmcp
+              containerPort: {{ include "hush-agw.scannerGrpcPort" . }}
+          volumeMounts:
+            {{- include "hush-common.saTokenMaskVolumeMount" . | nindent 12 }}
+          livenessProbe:
+            httpGet:
+              path: /healthz
+              port: scanner-http
+            initialDelaySeconds: 10
+          readinessProbe:
+            httpGet:
+              path: /readyz
+              port: scanner-http
+            periodSeconds: 5
+          {{- with (include "hush-agw.preStopSleep" .) }}
+          lifecycle: {{- . | nindent 12 }}
+          {{- end }}
+          resources: {{- toYaml (dig "scanner" "resources" (dict) .Values.agw) | nindent 12 }}
       volumes:
         - name: vector-sockets
           emptyDir: {}

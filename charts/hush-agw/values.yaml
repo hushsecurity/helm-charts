@@ -102,6 +102,9 @@ image:
   # Image repository for the agw-genai-toolbox container.
   genaiToolboxRepository: agw-genai-toolbox
 
+  # Image repository for the agw-scanner container.
+  scannerRepository: agw-scanner
+
   # A list of pre-created image pull secrets of the form:
   #
   # pullSecretList:
@@ -1081,8 +1084,8 @@ agw:
   # Default resource requests/limits for the agw-controller and its init
   # container. With an emptyDir data volume the ephemeral-storage request must
   # be at least 'agw.dataVolume.size', and the ephemeral-storage limits of
-  # agw-controller, agw-agentgateway, agw-vector and agw-genai-toolbox must add
-  # up to more than it.
+  # agw-controller, agw-agentgateway, agw-vector, agw-genai-toolbox and
+  # agw-scanner must add up to more than it.
   controller:
     resources:
       requests:
@@ -1147,4 +1150,17 @@ agw:
         ephemeral-storage: 128Mi
       limits:
         memory: 256Mi
+        ephemeral-storage: 1Gi
+
+  # The agw-scanner container, which scans the tool results of the apps that
+  # configure scans.
+  scanner:
+    # Default resource requests/limits.
+    resources:
+      requests:
+        cpu: 100m
+        memory: 128Mi
+        ephemeral-storage: 128Mi
+      limits:
+        memory: 512Mi
         ephemeral-storage: 1Gi

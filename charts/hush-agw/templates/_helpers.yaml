@@ -13,6 +13,26 @@
 15021
 {{- end }}
 
+{{/*
+The ports of agw-scanner and of agw-controller's local API, each defined once
+since both containers' env names most of them.
+*/}}
+{{- define "hush-agw.controllerLocalPort" -}}
+8082
+{{- end }}
+
+{{- define "hush-agw.scannerHttpPort" -}}
+5100
+{{- end }}
+
+{{- define "hush-agw.scannerGrpcPort" -}}
+5101
+{{- end }}
+
+{{- define "hush-agw.scannerInternalPort" -}}
+5103
+{{- end }}
+
 {{- define "hush-agw.readinessPath" -}}
 /healthz/ready
 {{- end }}
@@ -153,6 +173,18 @@ Image path for the agw-genai-toolbox container.
 {{- end }}
 
 {{/*
+Image path for the agw-scanner container.
+*/}}
+{{- define "hush-agw.scannerImagePath" -}}
+{{- $ctx := dict
+    "registry" (include "hush-common.imageRegistry" .)
+    "repository" (dig "scannerRepository" "agw-scanner" .Values.image)
+    "tag" (include "hush-common.imageTagOrAppVersion" .)
+-}}
+{{- include "hush-common.buildImagePath" $ctx -}}
+{{- end }}
+
+{{/*
 Persistent volume claim name for the data of Hush AGW.
 */}}
 {{- define "hush-agw.dataClaimName" -}}
@@ -174,14 +206,14 @@ Persistent volume claim name for the data of Hush AGW.
 {{- end -}}
 {{- $limited := false -}}
 {{- $limitsBytes := 0.0 -}}
-{{- range $name := list "controller" "agentgateway" "vector" "genaiToolbox" -}}
+{{- range $name := list "controller" "agentgateway" "vector" "genaiToolbox" "scanner" -}}
   {{- with dig $name "resources" "limits" "ephemeral-storage" "" $.Values.agw -}}
     {{- $limited = true -}}
     {{- $limitsBytes = addf $limitsBytes (include "hush-common.quantityBytes" (dict "key" (printf "agw.%s.resources.limits.ephemeral-storage" $name) "value" .)) -}}
   {{- end -}}
 {{- end -}}
 {{- if and $limited (le $limitsBytes $sizeBytes) -}}
-  {{- fail (printf "the ephemeral-storage limits of 'agw.controller', 'agw.agentgateway', 'agw.vector' and 'agw.genaiToolbox' must add up to more than 'agw.dataVolume.size' (%v), or the pod is evicted before its data volume is full" $size) -}}
+  {{- fail (printf "the ephemeral-storage limits of 'agw.controller', 'agw.agentgateway', 'agw.vector', 'agw.genaiToolbox' and 'agw.scanner' must add up to more than 'agw.dataVolume.size' (%v), or the pod is evicted before its data volume is full" $size) -}}
 {{- end -}}
 {{- end }}
 
@@ -222,6 +254,19 @@ ephemeral:
 {{- end }}
 
 {{/*
+Environment for the agw-controller server alone: the init step never talks
+to the scanner.
+*/}}
+{{- define "hush-agw.controllerScannerEnv" -}}
+- name: KANGA_URL
+  value: http://localhost
+- name: KANGA_GRPC_PORT
+  value: {{ include "hush-agw.scannerGrpcPort" . | quote }}
+- name: KANGA_INTERNAL_PORT
+  value: {{ include "hush-agw.scannerInternalPort" . | quote }}
+{{- end }}
+
+{{/*
 Shared environment for the agw-controller (init + server).
 */}}
 {{- define "hush-agw.controllerEnv" -}}
@@ -234,6 +279,8 @@ Shared environment for the agw-controller (init + server).
   value: {{ include "hush-agw.baseUrl" . | quote }}
 - name: INTERNAL_BASE_URL
   value: "http://localhost:8080"
+- name: LOCAL_PORT
+  value: {{ include "hush-agw.controllerLocalPort" . | quote }}
 - name: DB_DIR
   value: /data
 - name: HUSH_K8S_NAMESPACE
@@ -295,7 +342,7 @@ store only.
 */}}
 {{- define "hush-agw.podAnnotations" -}}
 {{- $identity := dict -}}
-{{- $skipped := list "agw-agentgateway" "agw-vector" "agw-genai-toolbox" -}}
+{{- $skipped := list "agw-agentgateway" "agw-vector" "agw-genai-toolbox" "agw-scanner" -}}
 {{- if .Values.agw.workloadIdentity.aws.irsa -}}
   {{- $_ := set $identity "eks.amazonaws.com/skip-containers" (join "," $skipped) -}}
 {{- end -}}

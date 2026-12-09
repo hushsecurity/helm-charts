@@ -87,14 +87,14 @@ REQUEST_TOO_LOW = (
 
 LIMITS_TOO_LOW = (
     "the ephemeral-storage limits of 'agw.controller', 'agw.agentgateway', "
-    "'agw.vector' and 'agw.genaiToolbox' must add up to more than "
+    "'agw.vector', 'agw.genaiToolbox' and 'agw.scanner' must add up to more than "
     "'agw.dataVolume.size' ({size}), or the pod is evicted before its data "
     "volume is full"
 )
 
 NO_LIMITS = " ".join(
     f"--set agw.{name}.resources.limits.ephemeral-storage=null"
-    for name in ["controller", "agentgateway", "vector", "genaiToolbox"]
+    for name in ["controller", "agentgateway", "vector", "genaiToolbox", "scanner"]
 )
 
 
@@ -130,16 +130,16 @@ def test_missing_request_falls_back_to_the_limit():
 
 
 # The kubelet evicts a pod whose disk use, its emptyDir included, passes the
-# sum of its containers' limits, 4Gi by default. A volume that large would get
+# sum of its containers' limits, 5Gi by default. A volume that large would get
 # the pod evicted before it fills.
 def test_limits_not_above_the_size_are_refused():
-    # Render the chart without the claim, with a volume and a request of 4Gi.
+    # Render the chart without the claim, with a volume and a request of 5Gi.
     stderr = _template_error(
-        f"{NO_CLAIM} --set agw.dataVolume.size=4Gi --set {REQUEST}=4Gi"
+        f"{NO_CLAIM} --set agw.dataVolume.size=5Gi --set {REQUEST}=5Gi"
     )
 
     # The chart names the limits to raise.
-    assert LIMITS_TOO_LOW.format(size="4Gi") in stderr
+    assert LIMITS_TOO_LOW.format(size="5Gi") in stderr
 
 
 # Without any limit the kubelet does not limit the pod's disk use, so a volume
@@ -197,7 +197,7 @@ def test_size_must_be_a_quantity():
 # checked against the containers' resources.
 def test_size_is_not_checked_with_the_claim():
     # Render the chart with the claim and a size above the request and limits.
-    docs = _docs("--set agw.dataVolume.size=5Gi")
+    docs = _docs("--set agw.dataVolume.size=6Gi")
 
     # The claim is mounted.
     assert "persistentVolumeClaim" in _data_volume(docs)
@@ -259,9 +259,9 @@ def test_ephemeral_data_volume_size_is_not_checked():
     # Render the chart without the claim and with an ephemeral volume above the
     # request and limits.
     docs = _docs(
-        f"{NO_CLAIM} --set agw.dataVolume.type=ephemeral --set agw.dataVolume.size=5Gi"
+        f"{NO_CLAIM} --set agw.dataVolume.type=ephemeral --set agw.dataVolume.size=6Gi"
     )
 
     # The claim's template asks for the size.
     spec = _data_volume(docs)["ephemeral"]["volumeClaimTemplate"]["spec"]
-    assert spec["resources"] == {"requests": {"storage": "5Gi"}}
+    assert spec["resources"] == {"requests": {"storage": "6Gi"}}
