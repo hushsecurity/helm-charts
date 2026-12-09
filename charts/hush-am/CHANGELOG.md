@@ -6,6 +6,33 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Added
+
+- `diagnostics.skipChecks`: a list of diagnostic checks to leave out. A
+  listed check is not run; it is still reported, with status `skipped`, and
+  does not affect the overall result.
+
+  ```yaml
+  diagnostics:
+    skipChecks:
+      - registry
+  ```
+
+  It needs an app version later than `v0.36.0`. With an older one, set
+  through `image.tag`, the diagnostics container does not start when the
+  list is not empty.
+
+- `diagnostics.checks`: a list of the diagnostic checks to run, for running
+  only some of them. A check that is not listed is not run and not reported.
+  Empty, the default, runs all of them.
+
+  ```yaml
+  diagnostics:
+    checks:
+      - spire
+      - secret-store
+  ```
+
 ### Fixed
 
 - `diagnostics.interval`, `diagnostics.retryInterval` and
