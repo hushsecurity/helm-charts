@@ -33,6 +33,31 @@ All notable changes to this project will be documented in this file.
       - secret-store
   ```
 
+- `spireAgent.csiDriver.enabled` mounts the SPIRE agent socket into injected
+  workloads through a CSI driver rather than a host path volume, so that they
+  run in namespaces that enforce the `baseline` Pod Security Standard. The
+  chart then also runs the driver on every node spire-agent runs on.
+
+  ```yaml
+  spireAgent:
+    csiDriver:
+      enabled: true
+  ```
+
+  It needs an app version later than `v0.36.0`. With an older one, set
+  through `image.tag`, the access manager does not start.
+
+  Only pods created after the upgrade get the CSI volume, so restart the
+  injected workloads. A pod on a node where the driver is not running yet
+  waits in `ContainerCreating` until it is.
+
+  Set `spireAgent.csiDriver.kubeletDir` when the kubelet keeps its data
+  somewhere other than `/var/lib/kubelet`.
+
+  The driver keeps its own version when the chart moves to a new app version,
+  so an upgrade restarts it on every node only when the driver itself
+  changes.
+
 ### Fixed
 
 - `diagnostics.interval`, `diagnostics.retryInterval` and
