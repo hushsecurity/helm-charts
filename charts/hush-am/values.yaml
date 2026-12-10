@@ -108,6 +108,7 @@ image:
   injectorTag: ""
 
   # Custom tag for Spire Agent image.
+  # Changes must be coordinated with Hush support team.
   #
   # When not defined the chart's default Spire Agent version is used.
   spireAgentTag: ""
