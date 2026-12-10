@@ -64,6 +64,17 @@ All notable changes to this project will be documented in this file.
   so an upgrade restarts it on every node only when the driver itself
   changes.
 
+### Changed
+
+- bump the app version to `v0.37.0`.
+
+  - the `hush-init` and `hush-files` containers that the injector adds to
+    workloads drop all capabilities, do not allow privilege escalation, use
+    the `RuntimeDefault` seccomp profile unless the pod sets one, and run as
+    non-root unless the pod sets `runAsUser: 0`. A workload that passes the
+    `restricted` Pod Security Standard then still passes it once injected,
+    with `spireAgent.csiDriver.enabled` set.
+
 ### Fixed
 
 - `diagnostics.interval`, `diagnostics.retryInterval` and
