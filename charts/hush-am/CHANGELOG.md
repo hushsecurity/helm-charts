@@ -51,6 +51,12 @@ All notable changes to this project will be documented in this file.
   injected workloads. A pod on a node where the driver is not running yet
   waits in `ContainerCreating` until it is.
 
+  Before turning the option off, or uninstalling, make sure that no running
+  pod uses the CSI volume: remove the access policies of the injected
+  workloads and restart them. Otherwise such a pod, once deleted, stays in
+  `Terminating` until the driver runs on its node again, which also holds up
+  node drains.
+
   Set `spireAgent.csiDriver.kubeletDir` when the kubelet keeps its data
   somewhere other than `/var/lib/kubelet`.
 
