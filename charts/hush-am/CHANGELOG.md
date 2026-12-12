@@ -4,6 +4,16 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- bump the app version to `v0.38.0`, which brings Go security fixes.
+
+- bump the default spire-agent image to `v0.38.0`, which keeps SPIRE 1.15.5
+  and brings the same Go security fixes. The upgrade restarts spire-agent on
+  every node.
+
 ## hush-am 0.36.0 - 2026-12-10
 
 ### Added
