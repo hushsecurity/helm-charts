@@ -4,7 +4,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## hush-am 0.37.0 - 2026-12-12
 
 ### Changed
 
