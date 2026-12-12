@@ -4,7 +4,7 @@
 
 All notable changes to this project will be documented in this file.
 
-## Unreleased
+## hush-agw 0.16.0 - 2026-12-10
 
 ### Added
 
@@ -22,6 +22,24 @@ All notable changes to this project will be documented in this file.
           release: prometheus
         interval: 30s
   ```
+
+### Changed
+
+- bump the app version to v0.24.0. The release asks nothing of the chart.
+
+  - the gateway's metrics port serves only the metrics that the Agentic
+    Gateway Metrics page of the Hush documentation describes: request and
+    tool call counts and their latency. It no longer serves the other metrics
+    it served before.
+  - the activity log shows how long each tool call took.
+  - AI clients that use MCP server discovery connect without waiting for the
+    apps the gateway has already discovered.
+  - on a gateway with more than one replica, an AI client that supports
+    consent in the chat gets the prompt there whichever replica it reaches.
+  - a user is no longer asked twice to approve the same tool when the AI
+    client refreshes its sign-in while the consent prompt is open.
+
+  The rest of the release is internal improvements.
 
 ## hush-agw 0.15.0 - 2026-12-08
 
