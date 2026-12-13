@@ -40,8 +40,10 @@ jobs:
           post: find /home/runner/.gnupg/ -type f -exec shred -zuv {} +
       - name: Install helm
         uses: ./.github/actions/setup-helm
-      - name: Install slsa-verifier
-        uses: slsa-framework/slsa-verifier/actions/installer@v2.7.1
+      - name: Install cosign
+        uses: sigstore/cosign-installer@v4.1.4
+        with:
+          cosign-release: v3.1.6
       - name: Install sigstore plugin
         run: |
           helm plugin install https://github.com/sigstore/helm-sigstore \
@@ -49,13 +51,20 @@ jobs:
       - name: Verify sigstore plugin
         run: |
           set -xe
-          PROVENANCE_FILE=$(mktemp)
-          wget -O "$PROVENANCE_FILE" \
-            "https://github.com/sigstore/helm-sigstore/releases/download/v$HELM_SIGSTORE_VERSION/multiple.intoto.jsonl"
-          slsa-verifier verify-artifact \
-            --provenance-path "$PROVENANCE_FILE" \
-            --source-uri github.com/sigstore/helm-sigstore \
-            --source-tag v"$HELM_SIGSTORE_VERSION" \
+          REPO="https://github.com/sigstore/helm-sigstore"
+          TAG="v$HELM_SIGSTORE_VERSION"
+          BIN="helm-sigstore-linux-amd64"
+          IDENTITY="$REPO/.github/workflows/release.yml@refs/tags/$TAG"
+          ISSUER="https://token.actions.githubusercontent.com"
+          SIG_DIR=$(mktemp -d)
+          wget -P "$SIG_DIR" \
+            "$REPO/releases/download/$TAG/$BIN.sig" \
+            "$REPO/releases/download/$TAG/$BIN.pem"
+          cosign verify-blob \
+            --certificate "$SIG_DIR/$BIN.pem" \
+            --signature "$SIG_DIR/$BIN.sig" \
+            --certificate-identity "$IDENTITY" \
+            --certificate-oidc-issuer "$ISSUER" \
             /home/runner/.local/share/helm/plugins/helm-sigstore/bin/helm-sigstore
       - name: Helm Login
         run: |
