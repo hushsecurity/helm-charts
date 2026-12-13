@@ -529,6 +529,38 @@ accessManager:
   # Listening port for REST API
   port: 8743
 
+  # The JWT listener, where a workload with no SPIRE agent (an EC2 instance, a
+  # CI job) exchanges a JWT from its identity provider for access to its
+  # secrets. Access policies match it by the JWT's claims.
+  jwt:
+    # Serve the JWT listener, alongside the SPIFFE one in-cluster workloads use.
+    enabled: false
+
+    # Listening port. Must differ from the other ports of the access-manager
+    # pod: accessManager.port, spireServer.port and admissionController.port.
+    port: 8744
+
+    # Name of a kubernetes.io/tls Secret, in the release namespace, holding
+    # the listener's certificate and key (tls.crt and tls.key).
+    #
+    # Leave empty when a load balancer or ingress in front of the listener
+    # ends TLS: the listener then serves plain HTTP.
+    #
+    # Set it when callers reach the listener directly, or through a load
+    # balancer that passes TCP through, since tokens and secret values would
+    # otherwise cross the network in the clear. That includes the access
+    # manager on the host network (see forcePodNetwork), where the port is
+    # open on the node's address. A load balancer that does not verify its
+    # targets, as AWS's do not, can use a self-signed certificate here.
+    tls:
+      secretName: ""
+
+    # The Service in front of the listener, named <release>-access-manager-jwt.
+    # Point an Ingress at it, or make it a LoadBalancer.
+    service:
+      type: ClusterIP
+      annotations: {}
+
   # Force the access-manager Pod onto the Pod network.
   #
   # By default the Pod runs on the host network when it needs the node's cloud

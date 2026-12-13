@@ -1,0 +1,22 @@
+{{- if include "hush-am.accessManagerJwtEnabled" . }}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ printf "%s-jwt" (include "hush-am.accessManagerFullName" .) | trunc 63 | trimSuffix "-" }}
+  labels: {{- include "hush-common.labels" . | nindent 4 }}
+    app.kubernetes.io/component: access-manager-jwt-service
+  {{- with (dig "jwt" "service" "annotations" dict .Values.accessManager) }}
+  annotations: {{- toYaml . | nindent 4 }}
+  {{- end }}
+  namespace: {{ include "hush-common.namespace" . }}
+spec:
+  type: {{ dig "jwt" "service" "type" "ClusterIP" .Values.accessManager }}
+  selector: {{- include "hush-common.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: access-manager
+  ports:
+    - name: jwt
+      protocol: TCP
+      port: {{ include "hush-am.accessManagerJwtPort" . }}
+      targetPort: {{ include "hush-am.accessManagerJwtPort" . }}
+{{- end }}
