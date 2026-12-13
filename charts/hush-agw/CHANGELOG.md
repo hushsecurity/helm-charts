@@ -23,6 +23,32 @@ All notable changes to this project will be documented in this file.
         interval: 30s
   ```
 
+### Changed
+
+- bump the app version to v0.24.0. The release asks nothing of the chart.
+
+  - the gateway serves Prometheus metrics of its requests and tool calls:
+    how many it handles, how they end and how long they take. The Agentic
+    Gateway Metrics page of the Hush documentation lists them and shows how
+    to scrape them.
+  - the activity log shows how long each tool call took.
+  - AI clients that use MCP server discovery connect without waiting for the
+    apps the gateway has already discovered.
+  - a gateway with many apps takes much less CPU and memory when AI clients
+    open many short sessions. It refreshes a user's tool lists at most once a
+    minute, so a change to an app's tools may take up to a minute longer to
+    reach the user.
+  - on a gateway with more than one replica, an AI client that supports
+    consent in the chat gets the prompt there whichever replica it reaches.
+  - a consent prompt in the chat for several tools lists them one per line,
+    and says how much longer each tool the user already approved stays
+    approved.
+  - a user is no longer asked twice to approve the same tool when the AI
+    client refreshes its sign-in while the consent prompt is open.
+  - the `agw-controller` image moves to Go 1.27.5, for its CVE fixes.
+
+  The rest of the release is internal improvements.
+
 ## hush-agw 0.15.0 - 2026-12-08
 
 ### Changed
