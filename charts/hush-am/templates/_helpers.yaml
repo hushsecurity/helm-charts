@@ -27,6 +27,48 @@ true
 {{- end }}
 
 {{/*
+Whether the access manager serves the JWT listener. A missing option reads as
+off, since helm upgrade --reuse-values renders with an earlier chart's values.
+*/}}
+{{- define "hush-am.accessManagerJwtEnabled" -}}
+{{- if dig "jwt" "enabled" false .Values.accessManager -}}
+true
+{{- end -}}
+{{- end }}
+
+{{/*
+The JWT listener's port, refused when another container of the pod uses it.
+*/}}
+{{- define "hush-am.accessManagerJwtPort" -}}
+{{- $port := dig "jwt" "port" 8744 .Values.accessManager -}}
+{{- $isNumber := or (kindIs "int" $port) (kindIs "int64" $port) (kindIs "float64" $port) -}}
+{{- if not (and $isNumber (eq (float64 $port) (float64 (int64 $port))) (ge (int64 $port) 1) (le (int64 $port) 65535)) -}}
+  {{- fail (printf "'accessManager.jwt.port' must be a port number, but is %v" $port) -}}
+{{- end -}}
+{{- $taken := dict "accessManager.port" .Values.accessManager.port "spireServer.port" .Values.spireServer.port "admissionController.port" .Values.admissionController.port -}}
+{{- range $name, $other := $taken -}}
+  {{- if eq (int64 $port) (int64 $other) -}}
+    {{- fail (printf "'accessManager.jwt.port' must differ from '%s' (%v)" $name $other) -}}
+  {{- end -}}
+{{- end -}}
+{{- int64 $port -}}
+{{- end }}
+
+{{/*
+The Secret with the JWT listener's certificate, empty when a proxy ends TLS.
+*/}}
+{{- define "hush-am.accessManagerJwtTlsSecretName" -}}
+{{- dig "jwt" "tls" "secretName" "" .Values.accessManager -}}
+{{- end }}
+
+{{/*
+Where the access-manager container mounts the JWT listener's certificate.
+*/}}
+{{- define "hush-am.accessManagerJwtTlsMountPath" -}}
+/var/run/secrets/hush-security/jwt-tls
+{{- end }}
+
+{{/*
 The name of Role to update spire server's bundle publisher ConfigMap.
 */}}
 {{- define "hush-am.spireBundleRoleFullName" -}}
@@ -677,6 +719,18 @@ Access Manager envs
   value: "-1s"
 - name: SIMBA_X509_CTX_WAIT_STEP
   value: "10s"
+{{- if include "hush-am.accessManagerJwtEnabled" . }}
+- name: SIMBA_AUTH_METHODS
+  value: "spiffe,jwt"
+- name: SIMBA_JWT_BIND_ADDRESS
+  value: {{ printf ":%s" (include "hush-am.accessManagerJwtPort" .) | quote }}
+{{- if include "hush-am.accessManagerJwtTlsSecretName" . }}
+- name: SIMBA_JWT_TLS_CERT_FILE
+  value: {{ printf "%s/tls.crt" (include "hush-am.accessManagerJwtTlsMountPath" .) }}
+- name: SIMBA_JWT_TLS_KEY_FILE
+  value: {{ printf "%s/tls.key" (include "hush-am.accessManagerJwtTlsMountPath" .) }}
+{{- end }}
+{{- end }}
 - name: MUFASA_K8S_SERVICE_ACCOUNT
   value: {{ include "hush-am.accessManagerFullName" . }}
 - name: MUFASA_K8S_AGENT_SERVICE_ACCOUNT

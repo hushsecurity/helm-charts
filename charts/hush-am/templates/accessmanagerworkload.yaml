@@ -199,6 +199,11 @@ spec:
               mountPath: /opt/mufasa
               readOnly: true
             {{- end }}
+            {{- if and (include "hush-am.accessManagerJwtEnabled" .) (include "hush-am.accessManagerJwtTlsSecretName" .) }}
+            - name: jwt-tls
+              mountPath: {{ include "hush-am.accessManagerJwtTlsMountPath" . }}
+              readOnly: true
+            {{- end }}
           env:
             {{- include "hush-am.accessManagerEnvs" . | nindent 12 }}
         - name: admission-controller
@@ -369,6 +374,11 @@ spec:
         {{- end }}
         {{- with (include "hush-common.hcVaultSiloSaTokenVolume" $secretStoreCtx) }}
         {{- . | nindent 8 }}
+        {{- end }}
+        {{- if and (include "hush-am.accessManagerJwtEnabled" .) (include "hush-am.accessManagerJwtTlsSecretName" .) }}
+        - name: jwt-tls
+          secret:
+            secretName: {{ include "hush-am.accessManagerJwtTlsSecretName" . }}
         {{- end }}
         {{- if .Values.accessManager.logConfig }}
         - name: access-manager-log-config

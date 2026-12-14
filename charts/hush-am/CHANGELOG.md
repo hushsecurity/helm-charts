@@ -4,6 +4,37 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- `accessManager.jwt.enabled` serves simba's JWT listener, where a workload
+  with no SPIRE agent, such as an EC2 instance or a CI job, exchanges a JWT
+  from its identity provider for access to its secrets. In-cluster workloads
+  keep using SPIFFE.
+
+  ```yaml
+  accessManager:
+    jwt:
+      enabled: true
+  ```
+
+  The listener is on `accessManager.jwt.port` (default `8744`), behind its own
+  Service, `<release>-access-manager-jwt`. Point an ingress at it, or set
+  `accessManager.jwt.service.type` to `LoadBalancer`, with the platform's
+  settings in `accessManager.jwt.service.annotations`.
+
+  Without `accessManager.jwt.tls.secretName` the listener serves plain HTTP,
+  for a load balancer or ingress that ends TLS. Name a `kubernetes.io/tls`
+  Secret there when callers reach the port directly or through a load
+  balancer that passes TCP through, including when the access manager runs
+  on the host network, where the port is open on the node's address.
+
+  It needs an app version of `v0.37.0` or later, or `v0.35.0` or later with a
+  TLS Secret. With `image.tag` pinning an older one, `v0.35.0` and `v0.36.x`
+  without a TLS Secret stop the access manager from starting, and versions
+  before `v0.35.0` ignore the option and serve no listener.
+
 ## hush-am 0.37.0 - 2026-12-12
 
 ### Changed
