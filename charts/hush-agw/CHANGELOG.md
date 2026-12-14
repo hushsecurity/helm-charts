@@ -15,6 +15,17 @@ All notable changes to this project will be documented in this file.
   until it is set. A starting gateway pod takes traffic only once it has
   received its apps' scans from Hush.
 
+### Changed
+
+- bump the app version to v0.25.0. The release asks nothing of the chart
+  beyond the `agw-scanner` image above.
+
+  - tool results can be scanned with Microsoft Purview, by the caller's
+    Entra object ID.
+  - Lua scans get the caller as their IdP knows them.
+  - the `agw-genai-toolbox` container no longer calls api.github.com when it
+    starts.
+
 ## hush-agw 0.16.0 - 2026-12-13
 
 ### Added
