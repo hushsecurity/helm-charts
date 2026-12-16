@@ -4,6 +4,39 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- bump the app version to `v0.39.0`.
+
+  - credentials for Unit: an Org API token of the root token's Unit user,
+    with the scopes the privilege names, optionally limited to IPv4
+    addresses and to accounts or cards, created on grant and deleted on
+    revoke. The token expires after a year. The root token must hold every
+    scope its privileges grant, and the access manager must reach
+    `api.s.unit.sh` for a sandbox root or `api.unit.co` for a live one. A
+    workload can mint further tokens of the same Unit user with its own, and
+    revoke does not delete those.
+  - SPIRE 1.16.1, for security fixes.
+  - each credential of a MongoDB or MongoDB Atlas privilege gets a role for
+    its own database. Two credentials with different databases shared the
+    role of the first one, so the second was refused on its own database
+    and could read the first one's. A credential issued before the upgrade
+    keeps its role until it is re-issued.
+  - a MongoDB Atlas privilege can grant the same action on several
+    databases, or on a database and one of its collections, which failed
+    before.
+  - a pod whose container sets `command` gets its secrets even when the
+    registry of its image does not answer.
+  - the access manager and diag ask the cloud metadata address
+    169.254.169.254 for Google or Azure registry credentials only when an
+    image needs them. They no longer ask at startup, which a mesh that
+    blocks that address logged as denied.
+
+- bump the default spire-agent image to `v0.39.0`, which brings SPIRE 1.16.1
+  and its security fixes. The upgrade restarts spire-agent on every node.
+
 ## hush-am 0.37.0 - 2026-12-12
 
 ### Changed
