@@ -338,13 +338,15 @@ Annotations of the Hush AGW service account
 {{/*
 Annotations of the Hush AGW pod. With irsa or an Azure client id, the EKS or
 the Azure webhook hands the identity to the containers that reach the secret
-store only.
+store only, and with an Azure client id to agw-scanner as well: a Microsoft
+Purview scan engine without a credential of its own calls Purview as the
+gateway's Entra identity.
 */}}
 {{- define "hush-agw.podAnnotations" -}}
 {{- $identity := dict -}}
-{{- $skipped := list "agw-agentgateway" "agw-vector" "agw-genai-toolbox" "agw-scanner" -}}
+{{- $skipped := list "agw-agentgateway" "agw-vector" "agw-genai-toolbox" -}}
 {{- if .Values.agw.workloadIdentity.aws.irsa -}}
-  {{- $_ := set $identity "eks.amazonaws.com/skip-containers" (join "," $skipped) -}}
+  {{- $_ := set $identity "eks.amazonaws.com/skip-containers" (join "," (append $skipped "agw-scanner")) -}}
 {{- end -}}
 {{- if .Values.agw.workloadIdentity.azure.clientId -}}
   {{- $_ := set $identity "azure.workload.identity/skip-containers" (join ";" $skipped) -}}

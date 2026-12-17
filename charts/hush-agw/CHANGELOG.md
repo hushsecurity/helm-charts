@@ -4,6 +4,18 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- with `agw.workloadIdentity.azure.clientId` set, Azure's workload identity
+  webhook now gives the identity to the `agw-scanner` container too, so a
+  Microsoft Purview scan engine configured without a credential of its own
+  calls Purview as the gateway's Entra identity. For it, the identity needs
+  the Microsoft Graph application permission `Content.Process.All` and must
+  be a location of the Purview DLP policy the scans apply. irsa still reaches
+  only the containers that reach the secret store.
+
 ## hush-agw 0.17.0 - 2026-12-14
 
 ### Added

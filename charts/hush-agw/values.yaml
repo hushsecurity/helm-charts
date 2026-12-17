@@ -763,7 +763,7 @@ agw:
 
   # Workload Identity configuration for the Hush AGW service account: the
   # identity an awssm, awsssm, gcpsm or az_key_vault secret store is reached
-  # with.
+  # with, and on Azure the Entra identity of Microsoft Purview scans.
   workloadIdentity:
     # AWS configuration
     aws:
@@ -809,7 +809,13 @@ agw:
     azure:
       # Azure Workload Identity Client ID to use for Service Account annotation.
       # The chart also labels the pod, and Azure's webhook hands the identity
-      # to the containers that reach the secret store only.
+      # to the containers that reach the secret store and to agw-scanner.
+      #
+      # A Microsoft Purview scan engine configured without a credential of its
+      # own calls Purview as this identity. For it the identity needs the
+      # Microsoft Graph application permission Content.Process.All, must be in
+      # the engine's tenant, and must be a location of the Purview DLP policy
+      # the scan is meant to apply, which Purview matches by its client ID.
       #
       # For more information see:
       # https://learn.microsoft.com/en-us/azure/aks/workload-identity-overview
