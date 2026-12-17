@@ -338,16 +338,25 @@ Annotations of the Hush AGW service account
 {{/*
 Annotations of the Hush AGW pod. With irsa or an Azure client id, the EKS or
 the Azure webhook hands the identity to the containers that reach the secret
-store only.
+store only. agw.workloadIdentity.azure.scanner hands the Azure identity to
+agw-scanner as well, for Microsoft Purview scan engines whose credential is
+entra_identity.
 */}}
 {{- define "hush-agw.podAnnotations" -}}
+{{- if and .Values.agw.workloadIdentity.azure.scanner (not .Values.agw.workloadIdentity.azure.clientId) -}}
+  {{- fail "'agw.workloadIdentity.azure.scanner' needs 'agw.workloadIdentity.azure.clientId'" -}}
+{{- end -}}
 {{- $identity := dict -}}
 {{- $skipped := list "agw-agentgateway" "agw-vector" "agw-genai-toolbox" "agw-scanner" -}}
 {{- if .Values.agw.workloadIdentity.aws.irsa -}}
   {{- $_ := set $identity "eks.amazonaws.com/skip-containers" (join "," $skipped) -}}
 {{- end -}}
 {{- if .Values.agw.workloadIdentity.azure.clientId -}}
-  {{- $_ := set $identity "azure.workload.identity/skip-containers" (join ";" $skipped) -}}
+  {{- $azureSkipped := $skipped -}}
+  {{- if .Values.agw.workloadIdentity.azure.scanner -}}
+    {{- $azureSkipped = without $skipped "agw-scanner" -}}
+  {{- end -}}
+  {{- $_ := set $identity "azure.workload.identity/skip-containers" (join ";" $azureSkipped) -}}
 {{- end -}}
 {{- $annotations := merge (deepCopy (.Values.agw.annotations | default dict)) $identity -}}
 {{- with $annotations -}}

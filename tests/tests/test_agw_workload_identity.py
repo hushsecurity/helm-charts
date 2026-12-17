@@ -114,6 +114,34 @@ def test_azure_identity_reaches_only_the_store_containers():
     assert skipped == names - STORE_CONTAINERS
 
 
+# A Microsoft Purview scan engine whose credential is entra_identity calls
+# Purview as the gateway's Entra identity: opting in hands it to agw-scanner too.
+def test_azure_identity_reaches_the_scanner_when_opted_in():
+    # Render with an Azure client id and the scanner opt-in.
+    docs = template(
+        f"--set agw.workloadIdentity.azure.clientId={AZURE_CLIENT_ID} "
+        "--set agw.workloadIdentity.azure.scanner=true"
+    )
+    spec = _pod_spec(docs)
+    annotations = _pod_metadata(docs)["annotations"]
+
+    # Every container but the store ones and agw-scanner is skipped by the
+    # webhook.
+    skipped = set(annotations["azure.workload.identity/skip-containers"].split(";"))
+    names = {c["name"] for c in spec["initContainers"] + spec["containers"]}
+    assert skipped == names - STORE_CONTAINERS - {"agw-scanner"}
+
+
+# Without a client id the opt-in would hand the scanner nothing, and scans
+# would fail open: the chart refuses it.
+def test_azure_scanner_without_client_id_fails():
+    stderr = _template_error("--set agw.workloadIdentity.azure.scanner=true")
+    assert (
+        "'agw.workloadIdentity.azure.scanner' needs "
+        "'agw.workloadIdentity.azure.clientId'" in stderr
+    )
+
+
 # Simulates identity values that are all digits, which --set reads as numbers:
 # each is still rendered as written, not in a float's notation.
 def test_all_digit_identity_values_render_as_written():
