@@ -101,17 +101,19 @@ def test_azure_client_id_annotates_the_service_account_and_labels_the_pod():
 
 
 # Azure's webhook would give the identity to every container; the pod keeps it
-# to the containers that reach the secret store.
-def test_azure_identity_reaches_only_the_store_containers():
+# to the containers that reach the secret store and to agw-scanner, whose
+# Microsoft Purview scans call Purview as the gateway's Entra identity.
+def test_azure_identity_reaches_the_store_containers_and_the_scanner():
     # Render with an Azure client id.
     docs = template(f"--set agw.workloadIdentity.azure.clientId={AZURE_CLIENT_ID}")
     spec = _pod_spec(docs)
     annotations = _pod_metadata(docs)["annotations"]
 
-    # Every container but the store ones is skipped by the webhook.
+    # Every container but the store ones and agw-scanner is skipped by the
+    # webhook.
     skipped = set(annotations["azure.workload.identity/skip-containers"].split(";"))
     names = {c["name"] for c in spec["initContainers"] + spec["containers"]}
-    assert skipped == names - STORE_CONTAINERS
+    assert skipped == names - STORE_CONTAINERS - {"agw-scanner"}
 
 
 # Simulates identity values that are all digits, which --set reads as numbers:
