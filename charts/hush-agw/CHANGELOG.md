@@ -4,6 +4,25 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- `agw.workloadIdentity.azure.scanner`, off by default: with it and
+  `agw.workloadIdentity.azure.clientId` set, a Microsoft Purview scan engine
+  whose credential is `entra_identity` calls Purview as that identity. For it,
+  the identity needs the Microsoft Graph application permission
+  `Content.Process.All` and must be a location of the Purview DLP policy the
+  scans apply. For example:
+
+  ```yaml
+  agw:
+    workloadIdentity:
+      azure:
+        clientId: <client-id>
+        scanner: true
+  ```
+
 ## hush-agw 0.17.0 - 2026-12-14
 
 ### Added
