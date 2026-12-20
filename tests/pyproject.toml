@@ -10,8 +10,8 @@ optional = true
 [tool.poetry.group.ci.dependencies]
 pytest = "^9.2.0"
 pylint = "^4.2.0"
-ruff = "^0.17.7"
-pyyaml = "^6.0.4"
+ruff = "^0.17.8"
+pyyaml = "^6.0.5"
 
 [build-system]
 requires = ["poetry-core"]
