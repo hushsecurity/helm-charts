@@ -312,8 +312,6 @@ sensorConfigMap:
   #   false = trace annotated pods only
   #   true  = trace all pods (besides kube-system)
   trace_pods_default: true
-  # Report TLS connections
-  report_tls: false
   # Akeyless Gateway domain name
   akeyless_gateway_domain: ""
 

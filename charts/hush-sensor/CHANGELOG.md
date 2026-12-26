@@ -6,6 +6,9 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Removed
+
+- `sensorConfigMap.report_tls`. The sensor no longer reads it.
 
 ## hush-sensor 0.34.0 - 2026-11-24
 
