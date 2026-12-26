@@ -6,6 +6,8 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+## hush-sensor 0.35.0 - 2026-12-26
+
 ### Added
 
 - `sensorConfigMap.disable_tls_reporting` to turn off reporting of TLS
