@@ -312,6 +312,8 @@ sensorConfigMap:
   #   false = trace annotated pods only
   #   true  = trace all pods (besides kube-system)
   trace_pods_default: true
+  # Disable TLS handshake metadata reporting. null = sensor default (enabled)
+  disable_tls_reporting: null
   # Akeyless Gateway domain name
   akeyless_gateway_domain: ""
 

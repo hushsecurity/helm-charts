@@ -6,6 +6,11 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Added
+
+- `sensorConfigMap.disable_tls_reporting` to turn off reporting of TLS
+  handshake metadata. When unset, the sensor's default applies.
+
 ### Removed
 
 - `sensorConfigMap.report_tls`. The sensor no longer reads it.

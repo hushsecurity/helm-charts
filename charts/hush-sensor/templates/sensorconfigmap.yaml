@@ -11,6 +11,13 @@ data:
     {{- with (and .Values.daemonSet .Values.daemonSet.disableJavaProbing) }}
     disable_java_probing: true
     {{- end }}
+    {{- $disableTls := .Values.sensorConfigMap.disable_tls_reporting }}
+    {{- if not (kindIs "invalid" $disableTls) }}
+    {{- if not (kindIs "bool" $disableTls) }}
+    {{- fail (printf "'sensorConfigMap.disable_tls_reporting' must be a boolean, got %s (%v)" (kindOf $disableTls) $disableTls) }}
+    {{- end }}
+    disable_tls_reporting: {{ $disableTls }}
+    {{- end }}
     {{- with (include "hush-sensor.criSocketPath" .) }}
     cri_socket_path: {{ . | quote }}
     {{- end }}
