@@ -23,6 +23,28 @@ All notable changes to this project will be documented in this file.
         scanner: true
   ```
 
+### Changed
+
+- bump the app version to v0.26.0. The release asks nothing of the chart
+  beyond the `agw.workloadIdentity.azure.scanner` value above, which only a
+  Microsoft Purview engine with an `entra_identity` credential needs.
+
+  - the activity log says why a tool call failed, such as an app that is down,
+    a token the app rejected, or an app the user never connected.
+  - the activity log names more AI agents, by the name they registered with.
+  - AI clients get their lists of prompts and resources without waiting for
+    every app to answer.
+  - tool results can be scanned with Google DLP by a service account key, or
+    by the gateway's own Google identity.
+  - Lua scans get the app, tool and group of the call, and the caller's email
+    and name.
+  - the gateway issues Unit dynamic credentials.
+  - MongoDB and Atlas dynamic credentials for different databases no longer
+    share a role.
+  - the images take security fixes in their base packages (glibc, PCRE2).
+
+  The rest of the release is internal improvements.
+
 ## hush-agw 0.17.0 - 2026-12-14
 
 ### Added
