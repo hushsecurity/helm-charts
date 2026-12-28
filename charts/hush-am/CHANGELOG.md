@@ -4,6 +4,20 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- bump the app version to `v0.40.0`.
+
+  - credentials for Coralogix: a team API key or a Send-Your-Data key with
+    the presets and permissions the privilege names, created on grant and
+    deleted on revoke. The key does not expire, and Coralogix accepts a
+    deleted one for about 8 more minutes. The root key must be a team API key
+    with the `APIKeys` preset, and the access manager must reach the API of
+    the team's region, such as `api.us1.coralogix.com`.
+  - glibc and PCRE2 security fixes.
+
 ## hush-am 0.38.0 - 2026-12-17
 
 ### Changed
