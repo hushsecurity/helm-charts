@@ -786,13 +786,17 @@ spireAgent:
   # Host directory for Spire Agent socket
   hostDir: "/var/lib/hush-security/am-spire-agent"
 
-  # Mount the Spire Agent socket into injected workloads through a CSI driver
-  # rather than a hostPath volume, which Pod Security "baseline" and
-  # "restricted" forbid.
+  # CSI driver that mounts the Spire Agent socket into injected workloads. See
+  # 'admissionController.spireAgentVolume' for choosing which volume they get.
   #
   # The chart runs the driver on the nodes Spire Agent runs on. A workload pod
   # on a node where the driver is not running yet waits in ContainerCreating
   # until it is.
+  #
+  # Before disabling the driver, set 'admissionController.spireAgentVolume' to
+  # "hostPath" and restart the injected workloads. A pod that still uses the CSI
+  # volume, once deleted, stays in Terminating until the driver runs on its node
+  # again.
   csiDriver:
     enabled: false
 
@@ -1074,6 +1078,21 @@ admissionController:
 
   # Enable hushinjector verbose mode
   verboseInjector: false
+
+  # Volume that mounts the Spire Agent socket into injected workloads.
+  #
+  # Allowed values:
+  # - "csi"      - a volume of the CSI driver, which needs
+  #                'spireAgent.csiDriver.enabled'.
+  # - "hostPath" - a hostPath volume, which Pod Security "baseline" and
+  #                "restricted" forbid.
+  #
+  # When not defined "csi" is used if the CSI driver is enabled, and "hostPath"
+  # if it is not.
+  #
+  # A pod keeps the volume it was created with, so restart the injected
+  # workloads after a change.
+  spireAgentVolume: ""
 
   # How long an injected workload waits for the node's SPIRE agent socket before
   # giving up, and the interval between connection attempts. Left empty by

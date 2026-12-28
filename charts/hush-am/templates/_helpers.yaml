@@ -26,6 +26,19 @@ true
 {{- end -}}
 {{- end }}
 
+{{- define "hush-am.spireAgentVolume" -}}
+{{- $csiDriverEnabled := eq (include "hush-am.spireAgentCsiDriverEnabled" .) "true" -}}
+{{- $volume := .Values.admissionController.spireAgentVolume | default (ternary "csi" "hostPath" $csiDriverEnabled) -}}
+{{- $validVolumes := list "csi" "hostPath" -}}
+{{- if not (has $volume $validVolumes) -}}
+  {{- fail (printf "'admissionController.spireAgentVolume' must be one of %v" $validVolumes) -}}
+{{- end -}}
+{{- if and (eq $volume "csi") (not $csiDriverEnabled) -}}
+  {{- fail "'admissionController.spireAgentVolume: csi' needs 'spireAgent.csiDriver.enabled'" -}}
+{{- end -}}
+{{- $volume -}}
+{{- end }}
+
 {{/*
 The name of Role to update spire server's bundle publisher ConfigMap.
 */}}

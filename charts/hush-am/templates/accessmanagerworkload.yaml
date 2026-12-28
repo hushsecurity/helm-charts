@@ -260,7 +260,7 @@ spec:
               value: {{ include "hush-am.spireAgentSocketDirMountPath" . }}
             - name: MUFASA_SPIRE_AGENT_SOCKET_PATH
               value: {{ include "hush-am.spireAgentSocketPath" . }}
-            {{- if include "hush-am.spireAgentCsiDriverEnabled" . }}
+            {{- if eq (include "hush-am.spireAgentVolume" .) "csi" }}
             - name: MUFASA_SPIRE_AGENT_CSI_DRIVER
               value: {{ include "hush-am.spireAgentCsiDriverName" . }}
             {{- else }}
