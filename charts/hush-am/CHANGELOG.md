@@ -4,6 +4,42 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- `admissionController.spireAgentVolume` chooses the volume that mounts the
+  SPIRE agent socket into injected workloads, `csi` or `hostPath`, separately
+  from `spireAgent.csiDriver.enabled`, which installs the CSI driver. When it is
+  not set, the volume is `csi` with the driver enabled and `hostPath` without
+  it, as before.
+
+  To go back from the CSI volume to the host path without removing access
+  policies:
+
+  1. Namespaces that enforce the `baseline` or `restricted` Pod Security
+     Standard reject pods with a host path volume, so relax them first.
+  2. Choose the host path and keep the driver enabled:
+
+     ```yaml
+     admissionController:
+       spireAgentVolume: hostPath
+     spireAgent:
+       csiDriver:
+         enabled: true
+     ```
+
+  3. Once the old access manager pod is gone, restart the injected workloads.
+     Until then new pods can still get the previous volume. A pod keeps the
+     volume it was created with.
+  4. With the driver running on every node, wait until no pod uses the CSI
+     volume. A pod in `Terminating` still uses it.
+  5. Set `spireAgent.csiDriver.enabled` to `false`.
+
+  In the other direction, enable the driver with `spireAgentVolume: hostPath`
+  first, and choose `csi` once the driver runs on every node, so that no new
+  pod waits for it.
+
 ## hush-am 0.38.1 - 2026-12-28
 
 ### Changed
