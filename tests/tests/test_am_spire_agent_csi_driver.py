@@ -1,3 +1,5 @@
+import subprocess
+import pytest
 from common.chart import template
 
 DRIVER = "csi.spire.am.hush.security"
@@ -227,3 +229,82 @@ def test_csi_driver_is_scheduled_like_the_spire_agent():
         assert spec[key] == agent[key]
     assert spec["nodeSelector"] == {"pool": "apps"}
     assert spec["priorityClassName"] == "node-critical"
+
+
+# admissionController.spireAgentVolume chooses the volume of the injected
+# workloads while the driver stays installed. Simulates the rollback from the CSI
+# volume, where new pods go back to the hostPath and the driver still unmounts
+# the old ones.
+def test_spire_agent_volume_goes_back_to_host_path_with_the_driver_running():
+    # Render the chart with the driver on and the hostPath chosen.
+    docs = template(f"{ENABLED} --set admissionController.spireAgentVolume=hostPath")
+
+    # The driver and its CSIDriver are still rendered.
+    _one(docs, "CSIDriver", "spire-agent-csi-driver")
+    _one(docs, "DaemonSet", "spiffe-csi-driver")
+
+    # The admission controller gets the spire-agent host directory rather than
+    # the driver name.
+    env = _admission_controller_env(docs)
+    assert "MUFASA_SPIRE_AGENT_CSI_DRIVER" not in env
+    assert env["MUFASA_SPIRE_AGENT_HOST_DIR"] == HOST_DIR
+
+
+# The rollback from the CSI volume ends with the hostPath chosen and the driver
+# disabled. Simulates that last step.
+def test_spire_agent_volume_stays_host_path_with_the_driver_disabled():
+    # Render the chart with the hostPath chosen and the driver off.
+    docs = template("--set admissionController.spireAgentVolume=hostPath")
+
+    # The driver is gone, and the admission controller still gets the spire-agent
+    # host directory rather than a driver name.
+    assert not [d for d in docs if d["kind"] == "CSIDriver"]
+    env = _admission_controller_env(docs)
+    assert "MUFASA_SPIRE_AGENT_CSI_DRIVER" not in env
+    assert env["MUFASA_SPIRE_AGENT_HOST_DIR"] == HOST_DIR
+
+
+# Without admissionController.spireAgentVolume the volume follows the driver, so
+# that an upgrade changes nothing for an install that does not set it. Simulates
+# a missing value, as 'helm upgrade --reuse-values' leaves it when an earlier
+# chart installed the release, an empty one and an explicit "csi".
+@pytest.mark.parametrize(
+    "given", ["=null", "=", "=csi"], ids=["missing", "empty", "explicit"]
+)
+def test_spire_agent_volume_is_csi_with_the_driver_enabled(given):
+    # Render the chart with the driver on.
+    docs = template(f"{ENABLED} --set admissionController.spireAgentVolume{given}")
+
+    # The admission controller gets the driver name and no host directory.
+    env = _admission_controller_env(docs)
+    assert env["MUFASA_SPIRE_AGENT_CSI_DRIVER"] == DRIVER
+    assert "MUFASA_SPIRE_AGENT_HOST_DIR" not in env
+
+
+# A CSI volume without the driver would leave every injected pod waiting in
+# ContainerCreating, and a misspelled volume would silently mean the hostPath.
+# The chart refuses both at render.
+@pytest.mark.parametrize(
+    "args,expected",
+    [
+        (
+            "--set admissionController.spireAgentVolume=csi",
+            (
+                "'admissionController.spireAgentVolume: csi' needs"
+                " 'spireAgent.csiDriver.enabled'"
+            ),
+        ),
+        (
+            f"{ENABLED} --set admissionController.spireAgentVolume=hostpath",
+            "'admissionController.spireAgentVolume' must be one of [csi hostPath]",
+        ),
+    ],
+    ids=["csi-without-driver", "unknown"],
+)
+def test_spire_agent_volume_is_validated(args, expected):
+    # Render the chart with the bad value.
+    with pytest.raises(subprocess.CalledProcessError) as exc:
+        template(args, trace_err=False)
+
+    # The render fails and says why.
+    assert expected in exc.value.stderr
