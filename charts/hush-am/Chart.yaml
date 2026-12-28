@@ -2,7 +2,7 @@ apiVersion: v2
 name: hush-am
 description: A Helm chart for Hush Security Access Management platform.
 type: application
-version: 0.38.1
+version: 0.39.0
 appVersion: "v0.40.0"
 home: https://hush.security
 dependencies:
