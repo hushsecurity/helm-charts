@@ -333,6 +333,14 @@ spec:
             - name: EVENT_REPORTING_CONSOLE
               value: {{ . | quote }}
             {{- end }}
+            {{- with (.Values.accessManager | default dict).vectorEventBufferSize }}
+              {{- $bufferBytes := include "hush-common.quantityBytes" (dict "key" "accessManager.vectorEventBufferSize" "value" .) }}
+              {{- if le (float64 $bufferBytes) 0.0 }}
+                {{- fail (printf "'accessManager.vectorEventBufferSize' must be greater than 0, not %v" .) }}
+              {{- end }}
+            - name: EVENT_REPORTING_BUFFER_MAX_BYTES
+              value: {{ $bufferBytes | quote }}
+            {{- end }}
             - name: HELM_RELEASE
               value: {{ .Release.Name }}
             - name: HELM_NAMESPACE

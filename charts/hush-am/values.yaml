@@ -703,6 +703,12 @@ accessManager:
       memory: "128Mi"
       ephemeral-storage: "128Mi"
 
+  # Size of the in-memory buffer that holds events until they are sent to Hush in
+  # batches. New events are dropped once it is full. A full buffer takes about
+  # three times its size in memory, so raise
+  # 'accessManager.vectorResources.limits.memory' along with it.
+  vectorEventBufferSize: 32Mi
+
   # Default resource requests/limits for manager-vector
   #
   # Adjusted to cover most cases. Change based on your needs.
