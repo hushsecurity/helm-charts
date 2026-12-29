@@ -4,6 +4,32 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- `agw.vector.eventBufferSize`, `32Mi` by default: the size of the buffer that
+  holds activity events until they are sent to Hush in batches, about 25 seconds
+  of 500 tool calls per second. Until now it held 250 events, and a busy gateway
+  could lose activity events. A gateway under a heavier load can hold more, with
+  the memory limit raised along with it:
+
+  ```yaml
+  agw:
+    vector:
+      eventBufferSize: 64Mi
+      resources:
+        limits:
+          memory: 512Mi
+  ```
+
+### Changed
+
+- the default memory limit of the `agw-vector` container is `256Mi` instead of
+  `128Mi`, to fit the larger buffer. An install that sets
+  `agw.vector.resources.limits.memory` below `256Mi`, or upgrades with
+  `--reuse-values`, keeps its lower limit and should raise it to `256Mi`.
+
 ## hush-agw 0.18.0 - 2026-12-27
 
 ### Added
