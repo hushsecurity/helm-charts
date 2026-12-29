@@ -4,6 +4,27 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Added
+
+- `accessManager.vectorEventBufferSize`, `32Mi` by default: the size of the
+  buffer that holds events until they are sent to Hush in batches. Until now it
+  held 250 events, and a busy access manager could lose activity events. An
+  access manager under a heavier load can hold more, with the memory limit raised
+  along with it:
+
+  ```yaml
+  accessManager:
+    vectorEventBufferSize: 64Mi
+    vectorResources:
+      limits:
+        memory: "512Mi"
+  ```
+
+  A full buffer of the default size takes about 100Mi of memory. An install that
+  lowers `accessManager.vectorResources.limits.memory` needs room for it.
+
 ## hush-am 0.39.0 - 2026-12-28
 
 ### Added
