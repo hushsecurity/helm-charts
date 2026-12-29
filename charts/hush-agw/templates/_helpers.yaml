@@ -306,6 +306,14 @@ Environment for the agw-vector container.
 {{ include "hush-common.deploymentIdentityEnv" . }}
 - name: TOKENGEN_SKIP_ON_NO_CONFIG
   value: "1"
+{{- with .Values.agw.vector.eventBufferSize }}
+  {{- $bufferBytes := include "hush-common.quantityBytes" (dict "key" "agw.vector.eventBufferSize" "value" .) }}
+  {{- if le (float64 $bufferBytes) 0.0 }}
+    {{- fail (printf "'agw.vector.eventBufferSize' must be greater than 0, not %v" .) }}
+  {{- end }}
+- name: AGW_EVENT_REPORTING_BUFFER_MAX_BYTES
+  value: {{ $bufferBytes | quote }}
+{{- end }}
 - name: HELM_RELEASE
   value: {{ .Release.Name }}
 - name: HELM_NAMESPACE

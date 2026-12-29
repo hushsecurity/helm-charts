@@ -1140,8 +1140,16 @@ agw:
       # Prometheus default.
       interval: ""
 
-  # Default resource requests/limits for the agw-vector container.
+  # The agw-vector container.
   vector:
+    # Size of the in-memory buffer that holds activity events until they are sent
+    # to Hush in batches. New events are dropped once it is full. 32Mi is about
+    # 25 seconds of 500 tool calls per second. A full buffer takes about three
+    # times its size in memory, so raise 'agw.vector.resources.limits.memory'
+    # along with it.
+    eventBufferSize: 32Mi
+
+    # Default resource requests/limits.
     resources:
       requests:
         cpu: 50m
