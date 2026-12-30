@@ -29,6 +29,25 @@ All notable changes to this project will be documented in this file.
   `128Mi`, to fit the larger buffer. An install that sets
   `agw.vector.resources.limits.memory` below `256Mi`, or upgrades with
   `--reuse-values`, keeps its lower limit and should raise it to `256Mi`.
+- bump the app version to v0.27.0. The release asks nothing of the chart beyond
+  the `agw-vector` memory limit above.
+
+  - only the users and agents an app is assigned to can list and open its
+    prompts and resources.
+  - the activity log shows the prompts, resources and skills that agents open.
+  - a tool call in the first minute after the user's token expired no longer
+    fails.
+  - calls to AWS's MCP server recover when AWS drops the user's session.
+  - ChatGPT users can connect an app from the link the gateway gives them, see
+    a readable notice when a call is blocked, and get fewer "Suspicious
+    Instruction" warnings.
+  - the consent prompt names the requested tools first and keeps the reason in
+    view in Claude Code.
+  - a Postgres credential with `ssl_mode: verify-ca` connects only to a server
+    whose certificate covers the credential's host. Check the certificate
+    before you upgrade: until now one issued for another host worked.
+
+  The rest of the release is internal improvements.
 
 ## hush-agw 0.18.0 - 2026-12-27
 
