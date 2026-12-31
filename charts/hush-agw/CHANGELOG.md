@@ -4,6 +4,15 @@
 
 All notable changes to this project will be documented in this file.
 
+## Unreleased
+
+### Changed
+
+- port 18000 of the Hush AGW pod, from which `agw-agentgateway` reads its
+  configuration, accepts connections from within the pod only. Until now other
+  pods in the cluster could connect to it. The container port `xds` is gone, so
+  a NetworkPolicy or other object that names it must drop it.
+
 ## hush-agw 0.19.0 - 2026-12-30
 
 ### Added
