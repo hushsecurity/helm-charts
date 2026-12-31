@@ -1077,6 +1077,28 @@ agw:
           # Key within the Secret.
           key: ""
 
+  # A NetworkPolicy that lets other pods and load balancers connect to the Hush
+  # AGW pods on these ports only, from any address:
+  # - 3001, which serves clients;
+  # - 15021, the health check of a load balancer;
+  # - 15020, the metrics.
+  #
+  # The probes of the kubelet reach the pods' other ports without a rule, since
+  # Kubernetes always lets a pod's own node connect to it. What the pods connect
+  # to is not limited.
+  #
+  # Istio ambient mode sends traffic and probes to the pods in its own way,
+  # which this policy can block. With it, also add the policy Istio describes:
+  # https://istio.io/latest/docs/ambient/usage/networkpolicy/
+  #
+  # It takes effect only where the cluster's network plugin enforces
+  # NetworkPolicies. On EKS, for example, the Amazon VPC CNI does so only once
+  # its network policy support is turned on.
+  # https://kubernetes.io/docs/concepts/services-networking/network-policies/
+  # https://docs.aws.amazon.com/eks/latest/userguide/cni-network-policy-configure.html
+  networkPolicy:
+    enabled: false
+
   # Pod security context. fsGroup 33 (www-data) makes the data volume writable by
   # Hush AGW.
   podSecurityContext:
