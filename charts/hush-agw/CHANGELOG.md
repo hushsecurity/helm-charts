@@ -6,6 +6,20 @@ All notable changes to this project will be documented in this file.
 
 ## Unreleased
 
+### Added
+
+- `agw.networkPolicy.enabled`, off by default: a NetworkPolicy that lets other
+  pods and load balancers connect to the Hush AGW pods on port 3001 for clients,
+  15021 for health checks and 15020 for metrics, and on no other port. It takes
+  effect only where the cluster's network plugin enforces NetworkPolicies. For
+  example:
+
+  ```yaml
+  agw:
+    networkPolicy:
+      enabled: true
+  ```
+
 ### Changed
 
 - port 18000 of the Hush AGW pod, from which `agw-agentgateway` reads its
