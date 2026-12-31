@@ -1,0 +1,7 @@
+agw:
+  hostname: gw.example.com
+  networkPolicy:
+    enabled: true
+hushDeployment:
+  token: dummy-token
+  password: dummy-password

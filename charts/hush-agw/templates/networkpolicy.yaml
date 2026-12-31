@@ -1,0 +1,23 @@
+{{- if dig "networkPolicy" "enabled" false .Values.agw -}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "hush-common.fullName" . }}
+  labels: {{- include "hush-common.labels" . | nindent 4 }}
+    app.kubernetes.io/component: gateway-network-policy
+  namespace: {{ include "hush-common.namespace" . }}
+spec:
+  podSelector:
+    matchLabels: {{- include "hush-common.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: gateway
+  policyTypes:
+    - Ingress
+  ingress:
+    - ports:
+        - protocol: TCP
+          port: {{ include "hush-agw.gatewayPort" . }}
+        - protocol: TCP
+          port: {{ include "hush-agw.readinessPort" . }}
+        - protocol: TCP
+          port: {{ include "hush-agw.metricsPort" . }}
+{{- end }}
