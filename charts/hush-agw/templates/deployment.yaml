@@ -85,7 +85,7 @@ spec:
             - name: ADMIN_ADDR
               value: localhost:15000
             - name: STATS_ADDR
-              value: 0.0.0.0:15020
+              value: 0.0.0.0:{{ include "hush-agw.metricsPort" . }}
             - name: READINESS_ADDR
               value: 0.0.0.0:{{ include "hush-agw.readinessPort" . }}
             {{- with (include "hush-agw.drainSeconds" .) }}
@@ -100,11 +100,11 @@ spec:
             {{- end }}
           ports:
             - name: gateway-http
-              containerPort: 3001
+              containerPort: {{ include "hush-agw.gatewayPort" . }}
             - name: readiness
               containerPort: {{ include "hush-agw.readinessPort" . }}
             - name: metrics
-              containerPort: 15020
+              containerPort: {{ include "hush-agw.metricsPort" . }}
           volumeMounts:
             - name: vector-sockets
               mountPath: /tmp/vector
