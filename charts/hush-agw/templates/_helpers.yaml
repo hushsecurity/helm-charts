@@ -9,8 +9,16 @@
 {{- $host -}}
 {{- end }}
 
+{{- define "hush-agw.gatewayPort" -}}
+3001
+{{- end }}
+
 {{- define "hush-agw.readinessPort" -}}
 15021
+{{- end }}
+
+{{- define "hush-agw.metricsPort" -}}
+15020
 {{- end }}
 
 {{/*
@@ -38,7 +46,7 @@ since both containers' env names most of them.
 {{- end }}
 
 {{- define "hush-agw.servicePort" -}}
-{{- ternary 443 3001 (eq (include "hush-agw.serviceType" .) "LoadBalancer") -}}
+{{- ternary "443" (include "hush-agw.gatewayPort" .) (eq (include "hush-agw.serviceType" .) "LoadBalancer") -}}
 {{- end }}
 
 {{- define "hush-agw.replicas" -}}
