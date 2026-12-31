@@ -274,7 +274,7 @@ Shared environment for the agw-controller (init + server).
 - name: ADDR
   value: ":8080"
 - name: XDS_ADDR
-  value: ":18000"
+  value: "127.0.0.1:18000"
 - name: BASE_URL
   value: {{ include "hush-agw.baseUrl" . | quote }}
 - name: INTERNAL_BASE_URL
