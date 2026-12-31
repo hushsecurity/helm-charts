@@ -77,7 +77,7 @@ spec:
           args: ["--config", "{}"]
           env:
             - name: XDS_ADDRESS
-              value: http://localhost:18000
+              value: http://127.0.0.1:18000
             - name: NAMESPACE
               value: hush-agw
             - name: GATEWAY
@@ -127,8 +127,6 @@ spec:
           ports:
             - name: http
               containerPort: 8080
-            - name: xds
-              containerPort: 18000
           volumeMounts:
             - name: vector-sockets
               mountPath: /tmp/vector
